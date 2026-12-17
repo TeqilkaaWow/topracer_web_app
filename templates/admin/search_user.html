@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Поиск пользователя - TopRace Z7{% endblock %}
+
+{% block content %}
+<div class="racing-container" style="max-width: 600px; padding-top: 30px;">
+
+    <div style="margin-bottom: 20px;">
+        <a href="{{ url_for('admin_panel') }}" style="color: #00E5FF; text-decoration: none;">&larr; Назад в админку</a>
+    </div>
+
+    <h1 style="color: #fff; font-family: 'Orbitron'; margin-bottom: 30px;">Поиск по номеру</h1>
+
+    <div class="esports-panel" style="padding: 30px;">
+        <label style="display: block; color: #9a9a9a; margin-bottom: 8px;">Введите последние цифры телефона</label>
+        <input type="text" id="search-input" placeholder="Например: 4950" autocomplete="off"
+               style="width: 100%; padding: 14px; background: #0d0d0d; border: 2px solid #262626; border-radius: 8px; color: #fff; font-size: 16px; outline: none;"
+               oninput="searchUsers(this.value)">
+
+        <div id="search-results" style="margin-top: 20px; display: none;">
+            <h3 style="color: #00E5FF; font-size: 16px; margin-bottom: 15px;">Результаты:</h3>
+            <div id="results-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        </div>
+        <div id="no-results" style="display: none; color: #9a9a9a; text-align: center; padding: 20px;">
+            Никого не найдено
+        </div>
+    </div>
+</div>
+
+<script>
+    let searchTimeout = null;
+
+    function searchUsers(query) {
+        clearTimeout(searchTimeout);
+        const resultsDiv = document.getElementById('search-results');
+        const noResultsDiv = document.getElementById('no-results');
+        const listDiv = document.getElementById('results-list');
+
+        if (query.length < 3) {
+            resultsDiv.style.display = 'none';
+            noResultsDiv.style.display = 'none';
+            return;
+        }
+
+        searchTimeout = setTimeout(() => {
+            fetch(`/api/find-user?q=${encodeURIComponent(query)}`)
+                .then(r => r.json())
+                .then(users => {
+                    listDiv.innerHTML = '';
+                    if (users.length === 0) {
+                        resultsDiv.style.display = 'none';
+                        noResultsDiv.style.display = 'block';
+                    } else {
+                        noResultsDiv.style.display = 'none';
+                        resultsDiv.style.display = 'block';
+                        users.forEach(u => {
+                            const card = document.createElement('a');
+                            card.href = `/admin/user/${u.id}`;
+                            card.style.cssText = 'display: flex; align-items: center; gap: 15px; padding: 15px; background: #0d0d0d; border: 1px solid #262626; border-radius: 10px; text-decoration: none; color: #fff;';
+                            card.innerHTML = `
+                                <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #00E5FF, #FF2D95); display: flex; align-items: center; justify-content: center; font-weight: bold; color: #0d0d0d;">
+                                    ${u.nickname[0].toUpperCase()}
+                                </div>
+                                <div style="flex: 1;">
+                                    <div style="font-weight: 600; color: #fff;">${u.nickname}</div>
+                                    <div style="font-size: 13px; color: #9a9a9a;">${u.phone} • Ур. ${u.level}</div>
+                                </div>
+                                <div style="color: #00E5FF;">&rarr;</div>
+                            `;
+                            listDiv.appendChild(card);
+                        });
+                    }
+                })
+                .catch(err => console.error(err));
+        }, 300);
+    }
+</script>
+{% endblock %}

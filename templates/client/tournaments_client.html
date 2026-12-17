@@ -1,0 +1,21 @@
+{% extends "client/base_client.html" %}
+{% block title %}Турниры — TopRace Z7{% endblock %}
+
+{% block content %}
+<div class="racing-container">
+    <section class="racing-hero" style="padding-bottom: 20px;">
+        <h1>Турниры</h1>
+        <p>Выбирай дисциплину и показывай свой скилл.</p>
+    </section>
+
+    <div class="racing-grid">
+        {% for key, tour in tournaments.items() %}
+        <div class="racing-card">
+            <h3 style="font-size: 20px; margin-bottom: 10px;">{{ tour.name }}</h3>
+            <p>{{ tour.description|safe }}</p>
+            <a href="{{ url_for('client.tournament_detail', tournament_key=key) }}" class="racing-btn racing-btn-primary" style="margin-top: 15px; width: 100%;">Подробнее</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

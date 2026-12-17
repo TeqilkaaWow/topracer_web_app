@@ -5,7 +5,7 @@
 {% block content %}
 <div class="auth-container">
     <div class="auth-card">
-        <h1 class="auth-title">🔐 Вход в систему</h1>
+        <h1 class="auth-title">Вход в систему</h1>
 
         <form method="POST" action="{{ url_for('login') }}" class="auth-form">
             <div class="form-group">
@@ -23,10 +23,10 @@
             <button type="submit" class="btn btn-primary btn-block">Войти</button>
         </form>
 
-                <div class="auth-footer">
-                <p>Нет аккаунта? <a href="{{ url_for('register') }}">Зарегистрироваться</a></p>
-                <p><a href="{{ url_for('forgot_password') }}" style="color: #0088cc;">Забыли пароль?</a></p>
-            </div>
+        <div class="auth-footer">
+            <p>Нет аккаунта? <a href="{{ url_for('register') }}">Зарегистрироваться</a></p>
+            <p><a href="{{ url_for('forgot_password') }}" style="color: #0088cc;">Забыли пароль?</a></p>
         </div>
+    </div>
 </div>
 {% endblock %}

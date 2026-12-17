@@ -3,50 +3,89 @@
 {% block title %}Рекорды Gran Turismo - TopRace Z7{% endblock %}
 
 {% block content %}
-<div class="records-page">
-    <h1>🏎️ Рекорды Gran Turismo</h1>
+<div class="racing-container" style="padding-top: 30px; padding-bottom: 30px;">
 
-    <div class="tracks-selector">
-        <h2>Выберите трассу:</h2>
-        <div class="tracks-grid">
-            {% for key, track in tracks.items() %}
-            <a href="{{ url_for('track_records', track_key=key) }}"
-               class="track-card {% if current_track == key %}active{% endif %}">
-                <div class="track-emoji">{{ track.emoji }}</div>
-                <div class="track-name">{{ track.name }}</div>
-            </a>
-            {% endfor %}
-        </div>
+    <h1 style="text-align: center; background: linear-gradient(135deg, #00E5FF 0%, #FF2D95 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-family: 'Orbitron'; font-size: 42px; margin-bottom: 40px;">
+        Рекорды Gran Turismo
+    </h1>
+
+    <!-- Выбор трассы -->
+    <h2 style="color: #fff; margin-bottom: 20px; font-family: 'Orbitron';">Выберите трассу:</h2>
+    <div class="tracks-grid">
+        {% for key, track in tracks.items() %}
+        <a href="{{ url_for('track_records', track_key=key) }}"
+           class="track-card {% if current_track == key %}active{% endif %}"
+           style="border: 2px solid {% if current_track == key %}#00E5FF{% else %}#262626{% endif %};">
+
+            <!-- SVG-флаги -->
+            <div style="margin-bottom: 10px;">
+                {% if key == 'monza' %}
+                    <img src="https://flagcdn.com/w40/it.png" alt="IT" style="height: 24px; border-radius: 2px;">
+                {% elif key == 'nurburgring' %}
+                    <img src="https://flagcdn.com/w40/de.png" alt="DE" style="height: 24px; border-radius: 2px;">
+                {% elif key == 'spa' %}
+                    <img src="https://flagcdn.com/w40/be.png" alt="BE" style="height: 24px; border-radius: 2px;">
+                {% elif key == 'tokio_expressway' %}
+                    <img src="https://flagcdn.com/w40/jp.png" alt="JP" style="height: 24px; border-radius: 2px;">
+                {% elif key == 'laguna_seca' %}
+                    <img src="https://flagcdn.com/w40/us.png" alt="US" style="height: 24px; border-radius: 2px;">
+                {% elif key == 'fuji' %}
+                    <img src="https://flagcdn.com/w40/jp.png" alt="JP" style="height: 24px; border-radius: 2px;">
+                {% elif key == 'interlagos' %}
+                    <img src="https://flagcdn.com/w40/br.png" alt="BR" style="height: 24px; border-radius: 2px;">
+                {% elif key == 'bathurst' %}
+                    <img src="https://flagcdn.com/w40/au.png" alt="AU" style="height: 24px; border-radius: 2px;">
+                {% else %}
+                    <span style="font-size: 24px;">🏁</span>
+                {% endif %}
+            </div>
+
+            <div class="track-name">{{ track.name }}</div>
+        </a>
+        {% endfor %}
     </div>
 
+    <!-- Результаты (если выбрана трасса) -->
     {% if current_track and records %}
-    <div class="records-list">
-        <h2>{{ track.emoji }} {{ track.name }} - ТОП-10</h2>
-        <div class="records-table">
-            {% for record in records %}
-            <div class="record-item {% if loop.index <= 3 %}top-{{ loop.index }}{% endif %}">
-                <div class="record-position">
-                    {% if loop.index == 1 %}🥇
-                    {% elif loop.index == 2 %}🥈
-                    {% elif loop.index == 3 %}🥉
-                    {% else %}{{ loop.index }}
-                    {% endif %}
-                </div>
-                <div class="record-info">
-                    <div class="record-name">{{ record.username }}</div>
-                    <div class="record-date">{{ record.date }}</div>
-                </div>
-                <div class="record-time">{{ record.formatted }}</div>
-            </div>
-            {% endfor %}
+    <div class="racing-card" style="margin-top: 30px; padding: 0; overflow: hidden;">
+        <div style="padding: 20px; background: rgba(0, 229, 255, 0.05); border-bottom: 1px solid #262626; display: flex; align-items: center; gap: 15px;">
+            <!-- Флаг в заголовке таблицы -->
+            {% if current_track == 'monza' %}<img src="https://flagcdn.com/w40/it.png" style="height: 24px;">
+            {% elif current_track == 'nurburgring' %}<img src="https://flagcdn.com/w40/de.png" style="height: 24px;">
+            {% elif current_track == 'spa' %}<img src="https://flagcdn.com/w40/be.png" style="height: 24px;">
+            {% elif current_track == 'tokio_expressway' %}<img src="https://flagcdn.com/w40/jp.png" style="height: 24px;">
+            {% elif current_track == 'laguna_seca' %}<img src="https://flagcdn.com/w40/us.png" style="height: 24px;">
+            {% elif current_track == 'fuji' %}<img src="https://flagcdn.com/w40/jp.png" style="height: 24px;">
+            {% elif current_track == 'interlagos' %}<img src="https://flagcdn.com/w40/br.png" style="height: 24px;">
+            {% elif current_track == 'bathurst' %}<img src="https://flagcdn.com/w40/au.png" style="height: 24px;">
+            {% endif %}
+            <h2 style="margin: 0; font-size: 20px; color: #00E5FF;">ТОП-10: {{ track.name }}</h2>
         </div>
+        <table style="width: 100%; border-collapse: collapse; color: #fff;">
+            <tbody>
+                {% for rec in records %}
+                <tr style="border-bottom: 1px solid #262626;">
+                    <td style="padding: 15px; font-weight: bold; width: 60px; color: {% if loop.index == 1 %}#FFD700{% elif loop.index == 2 %}#C0C0C0{% elif loop.index == 3 %}#CD7F32{% else %}#fff{% endif %};">
+                        #{{ loop.index }}
+                    </td>
+                    <td style="padding: 15px;">
+                        <div style="font-weight: 600;">{{ rec.username }}</div>
+                        <div style="font-size: 12px; color: #9a9a9a;">{{ rec.date }}</div>
+                    </td>
+                    <td style="padding: 15px; text-align: right; font-family: 'Orbitron'; font-size: 18px; color: #00E5FF;">
+                        {{ rec.formatted }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
     {% elif current_track %}
-    <div class="empty-state">
-        <div class="empty-icon">🏁</div>
-        <h2>Нет записанных кругов</h2>
-        <p>Будьте первым, кто покажет время на этой трассе!</p>
+    <div class="racing-card" style="margin-top: 30px; text-align: center; padding: 40px;">
+        <h3 style="color: #9a9a9a;">На этой трассе пока нет рекордов</h3>
+        <p>Стань первым!</p>
     </div>
     {% endif %}
+
 </div>
 {% endblock %}

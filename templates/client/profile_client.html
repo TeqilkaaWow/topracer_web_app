@@ -1,0 +1,40 @@
+{% extends "client/base_client.html" %}
+{% block title %}Профиль — TopRace Z7{% endblock %}
+
+{% block content %}
+<div class="racing-container">
+    <!-- Карточка гонщика -->
+    {% include 'partials/driver_card.html' %}
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 30px;">
+        <!-- Инфо -->
+        <div class="racing-card">
+            <h3 style="color: var(--text); margin-bottom: 15px;">Информация</h3>
+            <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border);">
+                <span style="color: var(--text-muted);">Никнейм:</span>
+                <span>{{ nickname }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border);">
+                <span style="color: var(--text-muted);">Телефон:</span>
+                <span>{{ phone }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding: 10px 0;">
+                <span style="color: var(--text-muted);">Дата регистрации:</span>
+                <span>{{ reg_date }}</span>
+            </div>
+        </div>
+
+        <!-- Безопасность (Задача 2) -->
+        <div class="racing-card" style="border-color: var(--accent-cyan); background: linear-gradient(135deg, rgba(0,229,255,0.05), rgba(255,45,149,0.05));">
+            <h3 style="color: var(--text); margin-bottom: 15px;">Безопасность</h3>
+            <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 20px;">
+                Регулярно меняйте пароль для защиты вашего аккаунта.
+            </p>
+            <a href="{{ url_for('change_password') }}" class="racing-btn racing-btn-primary" style="width: 100%;">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" style="margin-right: 8px;"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm3 12c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>
+                Изменить пароль
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

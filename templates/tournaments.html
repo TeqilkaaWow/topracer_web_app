@@ -3,34 +3,63 @@
 {% block title %}Турниры - TopRace Z7{% endblock %}
 
 {% block content %}
-<div class="tournaments-page">
-    <h1>🏆 Турниры</h1>
-    <p class="page-subtitle">Выберите турнир для регистрации и получите бонусы!</p>
+<div class="racing-container" style="padding-top: 30px; padding-bottom: 30px;">
 
-    <div class="bonus-banner">
-        <div class="bonus-icon">🎁</div>
-        <div class="bonus-text">
-            <strong>Бонус за регистрацию:</strong> +500 TopCoins и +30 бонусных минут!
-        </div>
-    </div>
+    <h1 style="text-align: center; background: linear-gradient(135deg, #00E5FF 0%, #FF2D95 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-family: 'Orbitron'; font-size: 42px; margin-bottom: 10px;">
+        Турниры
+    </h1>
+    <p style="text-align: center; color: #9a9a9a; margin-bottom: 40px;">Выберите дисциплину и получите бонусы за регистрацию!</p>
 
-    <div class="tournaments-grid">
-        {% for key, tournament in tournaments.items() %}
-        <div class="tournament-card">
-            <div class="tournament-header">
-                <span class="tournament-emoji">{{ tournament.emoji }}</span>
-                <h2 class="tournament-name">{{ tournament.name }}</h2>
+    <!-- Сетка: Левая колонка (2 карточки), Центр (бонус), Правая колонка (2 карточки) -->
+    <div style="display: flex; justify-content: center; align-items: stretch; gap: 20px; flex-wrap: wrap; max-width: 1200px; margin: 0 auto;">
+
+        <!-- ЛЕВАЯ КОЛОНКА -->
+        <div style="display: flex; flex-direction: column; gap: 20px; flex: 1; min-width: 280px;">
+            <!-- CS2 -->
+            <div class="racing-card" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <h3 style="color: #00E5FF; font-size: 20px; margin-bottom: 10px;">Counter Strike 2</h3>
+                    <p style="color: #9a9a9a; font-size: 14px;">Турнир по Counter-Strike 2 — формат 2x2</p>
+                </div>
+                <a href="{{ url_for('tournament_register', tournament_key='cs2') }}" class="racing-btn racing-btn-primary" style="margin-top: 20px; width: 100%;">Зарегистрироваться</a>
             </div>
-            <div class="tournament-content">
-                <p class="tournament-desc">{{ tournament.description|safe }}</p>
-            </div>
-            <div class="tournament-footer">
-                <a href="{{ url_for('tournament_register', tournament_key=key) }}" class="btn btn-primary btn-block">
-                    {{ tournament.register_text }}
-                </a>
+            <!-- UFC -->
+            <div class="racing-card" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <h3 style="color: #00E5FF; font-size: 20px; margin-bottom: 10px;">UFC 5/6</h3>
+                    <p style="color: #9a9a9a; font-size: 14px;">Турниры по UFC 5 и UFC 6</p>
+                </div>
+                <a href="{{ url_for('tournament_register', tournament_key='ufc') }}" class="racing-btn racing-btn-primary" style="margin-top: 20px; width: 100%;">Зарегистрироваться</a>
             </div>
         </div>
-        {% endfor %}
+
+        <!-- ЦЕНТР (БОНУС) -->
+        <div class="racing-card" style="flex: 1.5; min-width: 300px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; background: linear-gradient(135deg, rgba(0,229,255,0.1), rgba(255,45,149,0.1)); border-color: #00E5FF;">
+            <h2 style="color: #fff; font-size: 24px; margin-bottom: 10px;">Бонус за регистрацию</h2>
+            <div style="font-size: 32px; font-weight: 800; color: #00E5FF; font-family: 'Orbitron'; margin-bottom: 5px;">+500 TopCoins</div>
+            <div style="font-size: 24px; font-weight: 600; color: #FF2D95; font-family: 'Orbitron';">+30 минут</div>
+            <p style="color: #9a9a9a; margin-top: 15px; font-size: 14px;">Бонусы начисляются сразу после регистрации на любой турнир.</p>
+        </div>
+
+        <!-- ПРАВАЯ КОЛОНКА -->
+        <div style="display: flex; flex-direction: column; gap: 20px; flex: 1; min-width: 280px;">
+            <!-- MK -->
+            <div class="racing-card" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <h3 style="color: #00E5FF; font-size: 20px; margin-bottom: 10px;">Mortal Kombat</h3>
+                    <p style="color: #9a9a9a; font-size: 14px;">Турнир по Mortal Kombat 11</p>
+                </div>
+                <a href="{{ url_for('tournament_register', tournament_key='mk') }}" class="racing-btn racing-btn-primary" style="margin-top: 20px; width: 100%;">Зарегистрироваться</a>
+            </div>
+            <!-- GT -->
+            <div class="racing-card" style="height: 100%; display: flex; flex-direction: column; justify-content: space-between;">
+                <div>
+                    <h3 style="color: #00E5FF; font-size: 20px; margin-bottom: 10px;">Gran Turismo</h3>
+                    <p style="color: #9a9a9a; font-size: 14px;">Турнир по Gran Turismo 7</p>
+                </div>
+                <a href="{{ url_for('tournament_register', tournament_key='gt') }}" class="racing-btn racing-btn-primary" style="margin-top: 20px; width: 100%;">Зарегистрироваться</a>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock %}

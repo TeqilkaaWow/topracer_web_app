@@ -1,0 +1,32 @@
+{% extends "client/base_client.html" %}
+{% block title %}Вход — TopRace Z7{% endblock %}
+
+{% block content %}
+<div class="racing-container" style="display: flex; justify-content: center; align-items: center; min-height: 70vh;">
+    <div class="racing-card" style="width: 100%; max-width: 400px; padding: 40px;">
+        <h1 style="text-align: center; color: var(--accent-cyan); margin-bottom: 30px;">Вход</h1>
+
+        <form method="POST" action="{{ url_for('login') }}" style="display: flex; flex-direction: column; gap: 15px;">
+            <div>
+                <label style="display: block; margin-bottom: 8px; color: var(--text-muted); font-size: 14px;">Номер телефона</label>
+                <input type="tel" name="phone" required placeholder="+7 (912) 345-67-89"
+                       style="width: 100%; padding: 14px; background: var(--bg); border: 2px solid var(--border); border-radius: 8px; color: var(--text); font-size: 16px; outline: none; transition: border-color 0.2s;"
+                       onfocus="this.style.borderColor='var(--accent-cyan)'" onblur="this.style.borderColor='var(--border)'">
+            </div>
+            <div>
+                <label style="display: block; margin-bottom: 8px; color: var(--text-muted); font-size: 14px;">Пароль</label>
+                <input type="password" name="password" required
+                       style="width: 100%; padding: 14px; background: var(--bg); border: 2px solid var(--border); border-radius: 8px; color: var(--text); font-size: 16px; outline: none; transition: border-color 0.2s;"
+                       onfocus="this.style.borderColor='var(--accent-cyan)'" onblur="this.style.borderColor='var(--border)'">
+            </div>
+
+            <button type="submit" class="racing-btn racing-btn-primary" style="margin-top: 10px; padding: 16px;">Войти</button>
+        </form>
+
+        <div style="text-align: center; margin-top: 20px; font-size: 14px;">
+            <p><a href="{{ url_for('client.forgot_password') }}" style="color: var(--text-muted);">Забыли пароль?</a></p>
+            <p style="margin-top: 10px;">Нет аккаунта? <a href="{{ url_for('register') }}" style="color: var(--accent-cyan);">Зарегистрироваться</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

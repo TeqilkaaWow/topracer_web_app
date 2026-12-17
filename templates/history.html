@@ -1,43 +1,48 @@
 {% extends "base.html" %}
-
-{% block title %}История посещений - TopRace Z7{% endblock %}
+{% block title %}История - TopRace Z7{% endblock %}
 
 {% block content %}
-<div class="history-page">
-    <h1>📋 История посещений</h1>
+<div class="racing-container">
+    <section class="racing-hero" style="padding-bottom: 20px;">
+        <h1>История посещений</h1>
+        <p>Всего посещений: <strong style="color: var(--accent-cyan);">{{ total }}</strong></p>
+    </section>
 
-    <div class="history-summary">
-        <div class="summary-item">
-            <span class="summary-label">Всего посещений:</span>
-            <span class="summary-value">{{ total }}</span>
-        </div>
-    </div>
-
-    {% if history %}
-    <div class="history-list">
+    <div style="display: flex; flex-direction: column; gap: 10px;">
         {% for visit in history %}
-        <div class="history-item">
-            <div class="history-date">
-                <div class="date-icon">📅</div>
-                <div class="date-text">{{ visit.get('Дата', 'Неизвестно') }}</div>
+        <div class="racing-card" style="padding: 15px 20px; display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; gap: 15px; align-items: center;">
+                <div style="color: var(--accent-cyan);">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/></svg>
+                </div>
+                <div>
+                    <!-- Используем безопасные геттеры для ключей с пробелами и без -->
+                    <div style="font-weight: 600; color: #fff;">
+                        {{ visit.get('Дата ', visit.get('Дата', 'Нет даты')) }}
+                    </div>
+                    <div style="font-size: 13px; color: var(--text-muted);">
+                        Сканер: {{ visit.get('Scanner Username ', visit.get('Scanner Username', 'Неизвестно')) }}
+                    </div>
+
+                    {% set zone = visit.get('Зона ', visit.get('Зона', '')) %}
+                    {% set mins = visit.get('Минуты ', visit.get('Минуты', '')) %}
+                    {% if zone %}
+                    <div style="font-size: 13px; color: var(--accent-cyan); margin-top: 2px;">
+                        Зона: {{ zone }} {% if mins %}({{ mins }} мин){% endif %}
+                    </div>
+                    {% endif %}
+                </div>
             </div>
-            <div class="history-scanner">
-                <div class="scanner-icon">👤</div>
-                <div class="scanner-text">{{ visit.get('Scanner Username', 'Неизвестно') }}</div>
-            </div>
-            {% if visit.get('Администратор') == 'Да' %}
-            <div class="history-badge admin-badge">Админ</div>
+            {% if visit.get('Администратор ', visit.get('Администратор')) == 'Да' %}
+            <span style="background: var(--accent-pink); color: white; padding: 4px 10px; border-radius: 12px; font-size: 12px;">Админ</span>
             {% endif %}
+        </div>
+        {% else %}
+        <div class="racing-card" style="text-align: center; padding: 40px;">
+            <h3 style="color: var(--text-muted);">История пуста</h3>
+            <p>Покажите ваш QR-код на чек-поинте!</p>
         </div>
         {% endfor %}
     </div>
-    {% else %}
-    <div class="empty-state">
-        <div class="empty-icon">📭</div>
-        <h2>История пуста</h2>
-        <p>Покажите ваш QR-код на чек-поинте, чтобы начать копить историю посещений!</p>
-        <a href="{{ url_for('qr_code') }}" class="btn btn-primary">Показать QR-код</a>
-    </div>
-    {% endif %}
 </div>
 {% endblock %}

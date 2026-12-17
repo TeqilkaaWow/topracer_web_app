@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>{% block title %}TopRace Z7 — Клиент{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/racing.css') }}">
+    <link rel="manifest" href="{{ url_for('manifest') }}">
+    <meta name="theme-color" content="#0d0d0d">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="racing-body">
+
+    <!-- ХЕДЕР (Десктоп) -->
+    <header class="racing-header">
+        <div class="racing-header-left">
+            <a href="{{ url_for('client.index') }}" class="racing-logo">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="TopRace Z7">
+            </a>
+        </div>
+
+        <nav class="racing-nav hide-mobile">
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('client.dashboard') }}" class="racing-nav-link">Главная</a>
+                <a href="{{ url_for('client.tournaments') }}" class="racing-nav-link">Турниры</a>
+                <a href="{{ url_for('client.records') }}" class="racing-nav-link">Рекорды</a>
+                <a href="{{ url_for('client.news') }}" class="racing-nav-link">Новости</a>
+                <a href="{{ url_for('client.profile') }}" class="racing-nav-link">Профиль</a>
+                <a href="{{ url_for('logout') }}" class="racing-nav-link" style="color: #ff4d4d;">Выход</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="racing-nav-link">Вход</a>
+                <a href="{{ url_for('register') }}" class="racing-btn racing-btn-primary racing-btn-small">Регистрация</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <!-- КОНТЕНТ -->
+    <main class="racing-main-content" style="padding-bottom: 80px;"> <!-- Отступ под мобильный бар -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="racing-container flash-messages">
+                    {% for category, message in messages %}
+                        <div class="racing-alert racing-alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ФУТЕР -->
+    <footer class="racing-footer hide-mobile">
+        <p>&copy; 2026 TopRace Z7. Система лояльности.</p>
+    </footer>
+
+    <!-- МОБИЛЬНАЯ НАВИГАЦИЯ (Нижний бар) -->
+    {% if current_user.is_authenticated %}
+    <nav class="racing-bottom-nav show-mobile">
+        <a href="{{ url_for('client.dashboard') }}" class="bottom-nav-item">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            <span>Главная</span>
+        </a>
+        <a href="{{ url_for('client.tournaments') }}" class="bottom-nav-item">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2z"/></svg>
+            <span>Турниры</span>
+        </a>
+        <a href="{{ url_for('client.records') }}" class="bottom-nav-item">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.85 7h10.29l1.08 3.11H5.77L6.85 7z"/></svg>
+            <span>Рекорды</span>
+        </a>
+        <a href="{{ url_for('client.news') }}" class="bottom-nav-item">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+            <span>Новости</span>
+        </a>
+        <a href="{{ url_for('client.profile') }}" class="bottom-nav-item">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            <span>Профиль</span>
+        </a>
+    </nav>
+    {% endif %}
+
+    <script src="{{ url_for('static', filename='js/racing.js') }}"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

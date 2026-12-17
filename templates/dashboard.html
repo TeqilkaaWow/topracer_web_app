@@ -3,93 +3,105 @@
 {% block title %}Личный кабинет - TopRace Z7{% endblock %}
 
 {% block content %}
-<div class="dashboard">
-    <div class="welcome-card">
-    <div class="welcome-header">
-        {% if avatar_url %}
-            <img src="{{ avatar_url }}" alt="Аватар" class="dashboard-avatar">
-        {% else %}
-            <div class="dashboard-avatar-default">
-                {{ nickname[0]|upper if nickname else '?' }}
-            </div>
-        {% endif %}
-        <div class="welcome-text">
-            <h1>👋 Привет, {{ nickname }}!</h1>
-            <p class="welcome-subtitle">Добро пожаловать в систему лояльности TopRace Z7</p>
-        </div>
-    </div>
-</div>
+<div class="racing-container" style="padding-top: 30px; padding-bottom: 30px;">
 
-    <div class="stats-grid">
-        <div class="stat-card primary">
-            <div class="stat-icon">💰</div>
-            <div class="stat-content">
-                <div class="stat-value">{{ topcoins }} TC</div>
-                <div class="stat-label">TopCoins</div>
+    <div class="esports-profile-layout">
+
+        <!-- ЛЕВАЯ КОЛОНКА: Профиль -->
+        <div class="esports-sidebar">
+            <div class="player-card">
+                <div class="player-avatar-frame">
+                    {% if avatar_url %}
+                        <img src="{{ avatar_url }}" alt="Аватар">
+                    {% else %}
+                        <div class="player-avatar-fallback">{{ nickname[0]|upper if nickname else '?' }}</div>
+                    {% endif %}
+                </div>
+                <div class="player-name">{{ nickname }}</div>
+                <div class="player-id">ID: #{{ tracerdb_id }}</div>
+
+                <div class="player-rank-badge">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2l2.39 4.84L20 8l-4 3.9.94 5.5L12 14.8 7.06 17.4 8 11.9 4 8l5.61-1.16L12 2z"/></svg>
+                    Уровень {{ stats.current_level|default(1) }}
+                </div>
+
+                <div class="player-info-list" style="margin-top: 20px;">
+                    <div class="info-row">
+                        <span class="label">TopCoins</span>
+                        <span class="value">{{ topcoins }} TC</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">Бонусы</span>
+                        <span class="value">{{ bonus_minutes }} мин</span>
+                    </div>
+                </div>
             </div>
+
+            <!-- Кнопка смены пароля -->
+            <a href="{{ url_for('change_password') }}" class="racing-btn racing-btn-ghost" style="width: 100%;">Сменить пароль</a>
         </div>
 
-        <div class="stat-card secondary">
-            <div class="stat-icon">⏰</div>
-            <div class="stat-content">
-                <div class="stat-value">{{ bonus_minutes }} мин</div>
-                <div class="stat-label">Бонусные минуты</div>
-                {% if bonus_expiry %}
-                <div class="stat-sub">до {{ bonus_expiry }}</div>
-                {% endif %}
-            </div>
-        </div>
+        <!-- ПРАВАЯ КОЛОНКА: Статистика -->
+        <div class="esports-main-content">
 
-        <div class="stat-card accent">
-            <div class="stat-icon">🔢</div>
-            <div class="stat-content">
-                <div class="stat-value">#{{ tracerdb_id }}</div>
-                <div class="stat-label">TopRacer ID</div>
+            <!-- Верхняя панель с цифрами (4 показателя из ТЗ) -->
+            <div class="stats-header-grid">
+                <div class="stat-box">
+                    <div class="stat-box-value">{{ stats.current_level|default(1) }}</div>
+                    <div class="stat-box-label">Уровень</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-value">{{ stats.total_visits|default(0) }}</div>
+                    <div class="stat-box-label">Посещения</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-value">{{ stats.achievements_count|default(0) }}</div>
+                    <div class="stat-box-label">Награды</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-value">{{ stats.wins_count|default(0) }}</div>
+                    <div class="stat-box-label">Победы</div>
+                </div>
             </div>
-        </div>
-    </div>
 
-    <div class="quick-actions">
-        <h2>⚡ Быстрые действия</h2>
-        <div class="actions-grid">
-            <a href="{{ url_for('qr_code') }}" class="action-card">
-                <div class="action-icon">📱</div>
-                <div class="action-text">Мой QR-код</div>
-            </a>
-            <a href="{{ url_for('stats') }}" class="action-card">
-                <div class="action-icon">📊</div>
-                <div class="action-text">Статистика</div>
-            </a>
-            <a href="{{ url_for('history') }}" class="action-card">
-                <div class="action-icon">📋</div>
-                <div class="action-text">История</div>
-            </a>
-            <a href="{{ url_for('tournaments') }}" class="action-card">
-                <div class="action-icon">🏆</div>
-                <div class="action-text">Турниры</div>
-            </a>
-            <a href="{{ url_for('booking') }}" class="action-card">
-                <div class="action-icon">📝</div>
-                <div class="action-text">Запись</div>
-            </a>
-            <a href="{{ url_for('records') }}" class="action-card">
-                <div class="action-icon">🏎️</div>
-                <div class="action-text">Рекорды</div>
-            </a>
-                        <a href="{{ url_for('edit_profile') }}" class="action-card">
-                <div class="action-icon">✏️</div>
-                <div class="action-text">Редактировать</div>
-            </a>
-            <a href="{{ url_for('change_password') }}" class="action-card">
-                <div class="action-icon">🔐</div>
-                <div class="action-text">Сменить пароль</div>
-            </a>
-            {% if current_user.is_admin %}
-            <a href="{{ url_for('admin_panel') }}" class="action-card">
-                <div class="action-icon">👑</div>
-                <div class="action-text">Админка</div>
-            </a>
-            {% endif %}
+            <!-- Прогресс-бар (как на скриншоте FACEIT) -->
+            <div class="esports-panel">
+                <div class="panel-header">
+                    <h3>Прогресс до следующего уровня</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="progress-labels">
+                        <span>Текущий уровень</span>
+                        <span>{{ stats.visits_in_level|default(0) }} / 10</span>
+                    </div>
+                    <div class="progress-bar-bg" style="height: 12px;">
+                        <div class="progress-bar-fill" style="width: {{ stats.progress_percentage|default(0) }}%;"></div>
+                    </div>
+                    <p style="text-align: center; font-size: 13px; color: #9a9a9a; margin-top: 15px;">
+                        {% if stats.visits_to_next > 0 %}
+                            До уровня {{ stats.current_level + 1 }} осталось <strong>{{ stats.visits_to_next }}</strong> посещений
+                        {% else %}
+                            Вы достигли максимального уровня!
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Быстрые действия -->
+            <div class="esports-panel">
+                <div class="panel-header">
+                    <h3>Быстрые действия</h3>
+                </div>
+                <div class="panel-body">
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">
+                        <a href="{{ url_for('qr_code') }}" class="racing-btn racing-btn-ghost" style="flex-direction: column; height: 80px;">QR-код</a>
+                        <a href="{{ url_for('stats') }}" class="racing-btn racing-btn-ghost" style="flex-direction: column; height: 80px;">Статистика</a>
+                        <a href="{{ url_for('history') }}" class="racing-btn racing-btn-ghost" style="flex-direction: column; height: 80px;">История</a>
+                        <a href="{{ url_for('tournaments') }}" class="racing-btn racing-btn-ghost" style="flex-direction: column; height: 80px;">Турниры</a>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
 </div>

@@ -1,0 +1,622 @@
+/* ============================================================
+   TopRace Z7 — Racing CSS (клиентское приложение)
+   Палитра: бирюза #00E5FF + розовый #FF2D95 на тёмном фоне
+   Шрифты: Orbitron (заголовки) + Inter (текст)
+   ============================================================ */
+
+/* ===== Google Fonts ===== */
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+/* ===== Переменные ===== */
+:root {
+    --bg: #0d0d0d;
+    --bg-2: #141414;
+    --bg-3: #1a1a1a;
+    --border: #262626;
+    --border-2: #333333;
+
+    --accent-cyan: #00E5FF;
+    --accent-pink: #FF2D95;
+    --accent-gradient: linear-gradient(135deg, #00E5FF 0%, #FF2D95 100%);
+
+    --text: #F5F5F5;
+    --text-muted: #9A9A9A;
+    --text-dim: #6B6B6B;
+
+    --success: #22C55E;
+    --danger: #EF4444;
+    --warning: #F59E0B;
+
+    --radius: 14px;
+    --radius-sm: 10px;
+    --shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+    --shadow-accent: 0 6px 24px rgba(0, 229, 255, 0.35);
+    --shadow-pink: 0 10px 32px rgba(255, 45, 149, 0.5);
+}
+
+/* ===== Сброс ===== */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+body.racing-body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    /* Сетчатый гоночный фон (п. 2 ТЗ) */
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        radial-gradient(circle at 20% 20%, rgba(0, 229, 255, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(255, 45, 149, 0.06) 0%, transparent 40%);
+    background-size: 40px 40px, 40px 40px, 100% 100%, 100% 100%;
+    background-attachment: fixed;
+}
+
+/* ===== Типографика ===== */
+.racing-body h1, .racing-body h2, .racing-body h3, .racing-body h4 {
+    font-family: 'Orbitron', 'Inter', sans-serif;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    margin: 0 0 0.5em;
+    color: var(--text);
+}
+.racing-body h1 { font-size: clamp(1.6rem, 3vw, 2.4rem); }
+.racing-body h2 { font-size: clamp(1.3rem, 2.2vw, 1.8rem); }
+.racing-body h3 { font-size: 1.15rem; }
+
+.racing-body p { margin: 0 0 1em; color: var(--text-muted); }
+.racing-body small { color: var(--text-dim); }
+
+.racing-body a { color: var(--accent-cyan); text-decoration: none; transition: color 0.2s; }
+.racing-body a:hover { color: var(--accent-pink); }
+
+/* ===== Ссылки / кнопки ===== */
+.racing-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 24px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    text-decoration: none;
+}
+.racing-btn:hover { transform: translateY(-2px); text-decoration: none; }
+.racing-btn:active { transform: translateY(0); }
+
+.racing-btn-primary {
+    color: #0d0d0d;
+    background: var(--accent-gradient);
+    box-shadow: var(--shadow-accent);
+}
+.racing-btn-primary:hover {
+    color: #0d0d0d;
+    box-shadow: var(--shadow-pink);
+}
+
+.racing-btn-ghost {
+    color: var(--accent-cyan);
+    background: transparent;
+    border: 2px solid var(--accent-cyan);
+}
+.racing-btn-ghost:hover { background: var(--accent-cyan); color: #0d0d0d; }
+
+.racing-btn-block { width: 100%; }
+
+/* ===== Логотип в хедере (п. 1.1 ТЗ) ===== */
+.racing-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 24px;
+    background: rgba(13, 13, 13, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+}
+.racing-logo {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+}
+.racing-logo img {
+    height: 40px;
+    width: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.25));
+    transition: filter 0.2s;
+}
+.racing-logo img:hover {
+    filter: drop-shadow(0 0 14px rgba(255, 45, 149, 0.55));
+}
+
+.racing-nav {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+.racing-nav-link {
+    padding: 8px 14px;
+    border-radius: 8px;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 14px;
+    transition: color 0.2s, background 0.2s;
+}
+.racing-nav-link:hover,
+.racing-nav-link.active {
+    color: var(--accent-cyan);
+    background: rgba(0, 229, 255, 0.08);
+}
+
+/* ===== Hero ===== */
+.racing-hero {
+    text-align: center;
+    padding: 60px 20px 40px;
+}
+.racing-hero h1 {
+    font-size: clamp(2rem, 4.5vw, 3.6rem);
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+}
+.racing-hero p {
+    font-size: clamp(1rem, 1.6vw, 1.2rem);
+    color: var(--text-muted);
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+/* ===== Карточка гонщика (п. 3 ТЗ) ===== */
+.driver-card {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    max-width: 920px;
+    margin: 0 auto 24px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+}
+/* Гоночная акцентная полоса сверху */
+.driver-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--accent-gradient);
+}
+.driver-card-header {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+}
+.driver-avatar {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--accent-cyan);
+    box-shadow: 0 0 20px rgba(0, 229, 255, 0.4);
+    flex-shrink: 0;
+}
+.driver-avatar-fallback {
+    width: 88px; height: 88px; border-radius: 50%;
+    background: var(--accent-gradient);
+    display: flex; align-items: center; justify-content: center;
+    color: #0d0d0d; font-family: 'Orbitron', sans-serif;
+    font-weight: 900; font-size: 36px; flex-shrink: 0;
+    border: 3px solid var(--accent-cyan);
+    box-shadow: 0 0 20px rgba(0, 229, 255, 0.4);
+}
+.driver-name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.3rem, 2vw, 1.7rem);
+    font-weight: 800;
+    color: var(--text);
+    margin: 0 0 4px;
+}
+.driver-id {
+    color: var(--text-dim);
+    font-size: 13px;
+    letter-spacing: 1px;
+    margin: 0;
+}
+.driver-level-badge {
+    margin-left: auto;
+    background: var(--accent-gradient);
+    color: #0d0d0d;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: 14px;
+    padding: 8px 16px;
+    border-radius: 30px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: var(--shadow-accent);
+}
+
+/* 4 показателя */
+.driver-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+}
+.driver-stat {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 12px;
+    text-align: center;
+    transition: transform 0.2s, border-color 0.2s;
+}
+.driver-stat:hover { transform: translateY(-3px); border-color: var(--accent-cyan); }
+.driver-stat-icon {
+    color: var(--accent-cyan);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: center;
+}
+.driver-stat-value {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.1;
+    margin-bottom: 4px;
+}
+.driver-stat-value small {
+    font-size: 13px;
+    color: var(--text-dim);
+    font-family: 'Inter', sans-serif;
+}
+.driver-stat-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+/* ===== Карточки-фичи (п. 4 ТЗ — турниры ниже) ===== */
+.racing-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+.racing-card {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    transition: transform 0.2s, border-color 0.2s;
+}
+.racing-card:hover { transform: translateY(-4px); border-color: var(--accent-pink); }
+.racing-card h3 {
+    color: var(--accent-cyan);
+    margin: 0 0 8px;
+    font-size: 16px;
+}
+.racing-card p { color: var(--text-muted); margin: 0; font-size: 14px; }
+
+/* ===== Футер ===== */
+.racing-footer {
+    margin-top: 60px;
+    padding: 24px;
+    text-align: center;
+    border-top: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 13px;
+}
+
+/* ===== Адаптив ===== */
+@media (max-width: 768px) {
+    .racing-header { padding: 10px 14px; }
+    .racing-logo img { height: 32px; }
+    .racing-nav { display: none; }
+    .racing-hero { padding: 40px 16px 24px; }
+    .driver-card { padding: 18px; }
+    .driver-card-header { flex-wrap: wrap; gap: 14px; }
+    .driver-level-badge { margin-left: 0; }
+    .driver-stats { grid-template-columns: repeat(2, 1fr); }
+    .driver-stat-value { font-size: 22px; }
+}
+@media (max-width: 360px) {
+    .driver-stats { grid-template-columns: 1fr; }
+}
+/* Добавьте в static/css/racing.css */
+.racing-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 20px;
+}
+.racing-alert {
+    padding: 15px 20px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+.racing-alert-success { background: rgba(34, 197, 94, 0.2); color: #4ade80; border-left: 4px solid #22C55E; }
+.racing-alert-error { background: rgba(239, 68, 68, 0.2); color: #f87171; border-left: 4px solid #EF4444; }
+.racing-alert-info { background: rgba(0, 229, 255, 0.1); color: var(--accent-cyan); border-left: 4px solid var(--accent-cyan); }
+
+/* ===== Скрытие элементов для разных экранов ===== */
+@media (max-width: 768px) {
+    .hide-mobile { display: none !important; }
+    .show-mobile { display: flex !important; }
+}
+@media (min-width: 769px) {
+    .show-mobile { display: none !important; }
+    .hide-mobile { display: flex !important; }
+}
+
+/* ===== Мобильный нижний бар ===== */
+.racing-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 64px;
+    background: rgba(13, 13, 13, 0.96);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 1000;
+    padding-bottom: env(safe-area-inset-bottom);
+}
+.bottom-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 10px;
+    font-family: 'Inter', sans-serif;
+    transition: color 0.2s;
+    flex: 1;
+    gap: 4px;
+}
+.bottom-nav-item svg {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+}
+.bottom-nav-item:hover,
+.bottom-nav-item.active {
+    color: var(--accent-cyan);
+}
+/* ============================================================
+   ESPORTS PROFILE LAYOUT (Стиль как на картинке 2)
+   ============================================================ */
+.esports-profile-layout {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+/* --- ЛЕВАЯ КОЛОНКА --- */
+.esports-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.player-card {
+    background: linear-gradient(180deg, rgba(30, 30, 35, 0.9) 0%, rgba(13, 13, 13, 0.95) 100%);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 30px 20px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+.player-avatar-frame {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 15px;
+    border-radius: 12px;
+    padding: 4px;
+    background: linear-gradient(135deg, #ffd700, #ff8c00, #b8860b); /* Золотая рамка */
+    box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+}
+.player-avatar-frame img,
+.player-avatar-fallback {
+    width: 100%;
+    height: 100%;
+    border-radius: 8px;
+    object-fit: cover;
+    background: #1a1a1a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    font-weight: 800;
+    color: #fff;
+}
+
+.player-name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 4px;
+    letter-spacing: 1px;
+}
+
+.player-id {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 15px;
+}
+
+.player-rank-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 215, 0, 0.1);
+    border: 1px solid #ffd700;
+    color: #ffd700;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+.player-progress {
+    text-align: left;
+    margin-bottom: 25px;
+}
+.progress-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+}
+.progress-bar-bg {
+    height: 8px;
+    background: var(--bg-3);
+    border-radius: 4px;
+    overflow: hidden;
+}
+.progress-bar-fill {
+    height: 100%;
+    background: var(--accent-gradient);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+.player-info-list {
+    border-top: 1px solid var(--border);
+    padding-top: 15px;
+    text-align: left;
+}
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 13px;
+}
+.info-row .label { color: var(--text-muted); }
+.info-row .value { color: #fff; font-weight: 500; }
+
+/* --- ПРАВАЯ КОЛОНКА --- */
+.esports-main-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.stats-header-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+}
+
+.stat-box {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    transition: border-color 0.2s;
+}
+.stat-box:hover { border-color: var(--accent-cyan); }
+.stat-box-value {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 4px;
+}
+.stat-box-value small {
+    font-size: 14px;
+    color: var(--text-muted);
+}
+.stat-box-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.esports-panel {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+}
+.panel-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 20px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+}
+.panel-header h3 {
+    margin: 0;
+    font-size: 16px;
+    color: #fff;
+}
+.panel-body {
+    padding: 20px;
+}
+
+.action-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+.esports-action-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    padding: 20px;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: transform 0.2s, border-color 0.2s;
+}
+.esports-action-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-cyan);
+}
+.action-icon-wrap { color: var(--accent-cyan); }
+.action-text-wrap { display: flex; flex-direction: column; }
+.action-text-wrap .title { color: #fff; font-weight: 600; font-size: 15px; }
+.action-text-wrap .subtitle { color: var(--text-muted); font-size: 12px; margin-top: 2px; }
+
+/* АДАПТИВ */
+@media (max-width: 900px) {
+    .esports-profile-layout { grid-template-columns: 1fr; }
+    .stats-header-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+    .action-grid-2 { grid-template-columns: 1fr; }
+}
