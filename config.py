@@ -34,3 +34,11 @@ class Config:
     # Загрузка файлов
     UPLOAD_FOLDER = 'static/uploads/avatars'
     MAX_CONTENT_LENGTH = 5 * 1024 * 1024  # 5 MB
+    # Настройки достижений
+    ACHIEVEMENTS = {
+        'first_visit': {'name': 'Первое посещение', 'icon': '🎯', 'description': 'Первое посещение клуба'},
+        'level_5': {'name': 'Опытный гонщик', 'icon': '⭐', 'description': 'Достигнут 5 уровень'},
+        'level_10': {'name': 'Профессионал', 'icon': '🏆', 'description': 'Достигнут 10 уровень'},
+        'tournament_winner': {'name': 'Победитель', 'icon': '🥇', 'description': 'Победа в турнире'},
+        'regular_player': {'name': 'Постоянный клиент', 'icon': '🎮', 'description': '10 посещений'},
+    }

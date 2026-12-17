@@ -6,9 +6,10 @@ from flask import Flask, render_template, request, redirect, url_for, flash, ses
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
+from achievements_db import init_db as init_achievements_db, get_user_stats
 from PIL import Image
 from config import Config
-from database import Database
+from database import Database, normalize_phone
 import qrcode
 from io import BytesIO
 import os
@@ -18,6 +19,8 @@ import random
 import string
 import asyncio
 from datetime import datetime, timedelta
+from flask import jsonify
+
 
 # ============================================================
 # ЛОГИРОВАНИЕ
@@ -37,6 +40,9 @@ logger = logging.getLogger(__name__)
 # ============================================================
 app = Flask(__name__)
 app.config.from_object(Config)
+# Импорт и регистрация клиентского Blueprint
+from client_app import client_bp
+app.register_blueprint(client_bp)
 
 # ============================================================
 # НАСТРОЙКИ ЗАГРУЗКИ ФАЙЛОВ
@@ -92,6 +98,8 @@ try:
     logger.info("✅ База данных новостей инициализирована")
 except ImportError as e:
     logger.warning(f"⚠️ Модуль news_db не найден: {e}")
+    init_achievements_db()
+    logger.info("✅ База данных достижений инициализирована")
 
 # ============================================================
 # ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
@@ -322,6 +330,7 @@ def logout():
     flash('Вы вышли из системы', 'info')
     return redirect(url_for('index'))
 
+
 @app.route('/dashboard')
 @login_required
 def dashboard():
@@ -336,15 +345,39 @@ def dashboard():
     topcoins = db.get_topcoins(current_user.id)
     bonus_minutes = db.get_bonus_minutes(current_user.id)
     bonus_expiry = record.get(db.HEADER_BONUS_EXPIRY, "")
+
+    # Получаем уровень и посещения
+    level = int(record.get(db.HEADER_LEVEL, 1) or 1)
+    visits = int(record.get(db.HEADER_VISITS, 0) or 0)
+
+    # Получаем аватар
     avatar_url = get_user_avatar(current_user.id)
 
+    # Получаем статистику наград и побед
+    stats_raw = get_user_stats(current_user.id)
+
+    # Считаем прогресс
+    progress = db.calculate_progress(visits)
+
+    # Объединяем всё в один словарь stats для шаблона
+    stats = {
+        'achievements_count': stats_raw.get('achievements_count', 0),
+        'wins_count': stats_raw.get('wins_count', 0),
+        'current_level': level,
+        'total_visits': visits,
+        'visits_in_level': progress.get('visits_in_level', 0),
+        'visits_to_next': progress.get('visits_to_next', 0),
+        'progress_percentage': progress.get('progress_percentage', 0)
+    }
+
     return render_template('dashboard.html',
-                         tracerdb_id=tracerdb_id,
-                         nickname=current_user.nickname,
-                         topcoins=topcoins,
-                         bonus_minutes=bonus_minutes,
-                         bonus_expiry=bonus_expiry,
-                         avatar_url=avatar_url)
+                           tracerdb_id=tracerdb_id,
+                           nickname=current_user.nickname,
+                           topcoins=topcoins,
+                           bonus_minutes=bonus_minutes,
+                           bonus_expiry=bonus_expiry,
+                           avatar_url=avatar_url,
+                           stats=stats)
 
 @app.route('/stats')
 @login_required
@@ -364,6 +397,17 @@ def stats():
     bonus_expiry = record.get(db.HEADER_BONUS_EXPIRY, "")
     progress = db.calculate_progress(total_visits)
 
+    # Получаем реальные данные из базы
+    zone_data = db.get_zone_stats(current_user.id)
+
+    # Формируем список для шаблона
+    zones_stats = [
+        {"name": "PlayStation", "icon": "playstation", "hours": zone_data['ps_hours'], "color": "#003087"},
+        {"name": "SimRacing", "icon": "steering-wheel", "hours": zone_data['sim_hours'], "color": "#00E5FF"},
+        {"name": "VR", "icon": "vr-headset", "hours": zone_data['vr_hours'], "color": "#FF2D95"},
+        {"name": "PC", "icon": "pc", "hours": zone_data['pc_hours'], "color": "#FFD700"},
+    ]
+
     return render_template('stats.html',
                          tracerdb_id=tracerdb_id,
                          nickname=current_user.nickname,
@@ -372,17 +416,24 @@ def stats():
                          topcoins=topcoins,
                          bonus_minutes=bonus_minutes,
                          bonus_expiry=bonus_expiry,
-                         progress=progress)
+                         progress=progress,
+                         last_zone=zone_data['last_zone'],
+                         zones_stats=zones_stats)
+
 
 @app.route('/history')
 @login_required
 def history():
     history_records = db.get_user_history(current_user.id)
-    recent_history = history_records[-15:][::-1] if history_records else []
+
+    # Переворачиваем список, чтобы новые записи были сверху
+    if history_records:
+        history_records = history_records[::-1]
+
     return render_template('history.html',
-                         nickname=current_user.nickname,
-                         history=recent_history,
-                         total=len(history_records))
+                           nickname=current_user.nickname,
+                           history=history_records,
+                           total=len(history_records))
 
 @app.route('/qr')
 @login_required
@@ -544,25 +595,35 @@ def view_profile():
 
     # Количество друзей
     try:
-        from database import get_user_friends_count
-        friends_count = get_user_friends_count(db, current_user.id)
-    except:
+        friends_count = db.get_user_friends_count(current_user.id)
+    except Exception:
         friends_count = 0
 
+    # === ДАННЫЕ ПО ЗОНАМ ===
+    zone_data = db.get_zone_stats(current_user.id)
+    zones_stats = [
+        {"name": "PlayStation", "icon": "playstation", "hours": zone_data['ps_hours'], "color": "#003087"},
+        {"name": "SimRacing", "icon": "steering-wheel", "hours": zone_data['sim_hours'], "color": "#00E5FF"},
+        {"name": "VR", "icon": "vr-headset", "hours": zone_data['vr_hours'], "color": "#FF2D95"},
+        {"name": "PC", "icon": "pc", "hours": zone_data['pc_hours'], "color": "#FFD700"},
+    ]
+
     return render_template('view_profile.html',
-                         tracerdb_id=tracerdb_id,
-                         nickname=nickname,
-                         phone=phone,
-                         level=level,
-                         visits=visits,
-                         is_admin=is_admin,
-                         reg_date=reg_date,
-                         last_visit=last_visit,
-                         topcoins=topcoins,
-                         bonus_minutes=bonus_minutes,
-                         bonus_expiry=bonus_expiry,
-                         avatar_url=avatar_url,
-                         friends_count=friends_count)
+                           tracerdb_id=tracerdb_id,
+                           nickname=nickname,
+                           phone=phone,
+                           level=level,
+                           visits=visits,
+                           is_admin=is_admin,
+                           reg_date=reg_date,
+                           last_visit=last_visit,
+                           topcoins=topcoins,
+                           bonus_minutes=bonus_minutes,
+                           bonus_expiry=bonus_expiry,
+                           avatar_url=avatar_url,
+                           friends_count=friends_count,
+                           last_zone=zone_data['last_zone'],
+                           zones_stats=zones_stats)
 
 @app.route('/profile/edit', methods=['GET', 'POST'])
 @login_required
@@ -636,10 +697,20 @@ def edit_profile():
 def change_password():
     """Смена пароля"""
     if request.method == 'POST':
-        old_password = request.form.get('old_password')
-        new_password = request.form.get('new_password')
-        confirm_password = request.form.get('confirm_password')
+        old_password = request.form.get('old_password', '')
+        new_password = request.form.get('new_password', '')
+        confirm_password = request.form.get('confirm_password', '')
 
+        # 1) Валидация нового пароля
+        if len(new_password) < 6:
+            flash('Новый пароль должен быть не менее 6 символов', 'error')
+            return redirect(url_for('change_password'))
+
+        if new_password != confirm_password:
+            flash('Новые пароли не совпадают', 'error')
+            return redirect(url_for('change_password'))
+
+        # 2) Достаём телефон пользователя
         users_ws = db.get_or_create_users_sheet()
         record = db.find_user_by_id(current_user.id, users_ws)
 
@@ -648,22 +719,37 @@ def change_password():
             return redirect(url_for('change_password'))
 
         phone = record.get(db.HEADER_PHONE, '')
+        if not phone:
+            logger.error(f"❌ change_password: у пользователя {current_user.id} пустой телефон")
+            flash('Ошибка: в профиле не указан телефон. Обратитесь к администратору.', 'error')
+            return redirect(url_for('change_password'))
+
+        # 3) Проверяем текущий пароль
         if not db.verify_auth_user(phone, old_password):
+            logger.warning(f"❌ change_password: неверный текущий пароль для {normalize_phone(phone)}")
             flash('Неверный текущий пароль', 'error')
             return redirect(url_for('change_password'))
 
-        if new_password != confirm_password:
-            flash('Новые пароли не совпадают', 'error')
-            return redirect(url_for('change_password'))
-
-        if len(new_password) < 6:
-            flash('Пароль должен быть не менее 6 символов', 'error')
-            return redirect(url_for('change_password'))
-
+        # 4) Сохраняем новый пароль и ПРОВЕРЯЕМ результат
         password_hash = generate_password_hash(new_password)
-        db.save_user_password(phone, password_hash, current_user.id, current_user.id, current_user.nickname)
+        saved = db.save_user_password(
+            phone, password_hash,
+            current_user.id, current_user.id, current_user.nickname
+        )
 
-        flash('Пароль успешно изменен!', 'success')
+        if not saved:
+            logger.error(f"❌ change_password: не удалось сохранить пароль для {normalize_phone(phone)}")
+            flash('Ошибка сохранения пароля. Попробуйте позже или обратитесь к администратору.', 'error')
+            return redirect(url_for('change_password'))
+
+        # 5) Контрольная проверка: новый пароль должен пройти verify
+        if not db.verify_auth_user(phone, new_password):
+            logger.error(f"❌ change_password: после сохранения новый пароль НЕ проходит verify для {normalize_phone(phone)}")
+            flash('Пароль сохранён, но проверка не прошла. Сообщите администратору.', 'error')
+            return redirect(url_for('change_password'))
+
+        logger.info(f"✅ change_password: пароль успешно изменён для {current_user.nickname} ({normalize_phone(phone)})")
+        flash('Пароль успешно изменён! Используйте новый пароль при следующем входе.', 'success')
         return redirect(url_for('view_profile'))
 
     return render_template('change_password.html')
@@ -1144,24 +1230,39 @@ def admin_user_detail(user_id):
     topcoins = db.get_topcoins(user_id)
     bonus_minutes = db.get_bonus_minutes(user_id)
     bonus_expiry = record.get(db.HEADER_BONUS_EXPIRY, '')
+    avatar_url = get_user_avatar(user_id)
     history = db.get_user_history(user_id)
     recent_history = history[-10:][::-1] if history else []
 
+    # === ДАННЫЕ ПО ЗОНАМ ===
+    zone_data = db.get_zone_stats(user_id)
+    zones_stats = [
+        {"name": "PlayStation", "icon": "playstation", "hours": zone_data['ps_hours'], "color": "#003087"},
+        {"name": "SimRacing", "icon": "steering-wheel", "hours": zone_data['sim_hours'], "color": "#00E5FF"},
+        {"name": "VR", "icon": "vr-headset", "hours": zone_data['vr_hours'], "color": "#FF2D95"},
+        {"name": "PC", "icon": "pc", "hours": zone_data['pc_hours'], "color": "#FFD700"},
+    ]
+    progress = db.calculate_progress(visits)
+
     return render_template('admin/user_detail.html',
-                         user_id=user_id,
-                         tracerdb_id=tracerdb_id,
-                         nickname=nickname,
-                         phone=phone,
-                         level=level,
-                         visits=visits,
-                         is_admin=is_admin,
-                         telegram_id=telegram_id,
-                         reg_date=reg_date,
-                         last_visit=last_visit,
-                         topcoins=topcoins,
-                         bonus_minutes=bonus_minutes,
-                         bonus_expiry=bonus_expiry,
-                         history=recent_history)
+                           user_id=user_id,
+                           tracerdb_id=tracerdb_id,
+                           nickname=nickname,
+                           phone=phone,
+                           level=level,
+                           visits=visits,
+                           is_admin=is_admin,
+                           telegram_id=telegram_id,
+                           reg_date=reg_date,
+                           last_visit=last_visit,
+                           topcoins=topcoins,
+                           bonus_minutes=bonus_minutes,
+                           bonus_expiry=bonus_expiry,
+                           avatar_url=avatar_url,
+                           history=recent_history,
+                           last_zone=zone_data['last_zone'],
+                           zones_stats=zones_stats,
+                           progress=progress)
 
 @app.route('/admin/user/<int:user_id>/add-coins', methods=['POST'])
 @login_required
@@ -1357,6 +1458,21 @@ def admin_promote_user():
 
     return render_template('admin/promote_user.html')
 
+
+@app.route('/api/find-user')
+@login_required
+def api_find_user():
+    if not current_user.is_admin:
+        return jsonify([])
+
+    query = request.args.get('q', '').strip()
+    if len(query) < 3:
+        return jsonify([])
+
+    users_ws = db.get_or_create_users_sheet()
+    users = db.find_users_by_phone_suffix(query, users_ws)
+    return jsonify(users)
+
 @app.route('/admin/scan', methods=['GET', 'POST'])
 @login_required
 def admin_scan():
@@ -1365,23 +1481,40 @@ def admin_scan():
         return redirect(url_for('dashboard'))
 
     if request.method == 'POST':
-        identifier = request.form.get('identifier')
-        action = request.form.get('action')
-        users_ws = db.get_or_create_users_sheet()
-        user_record = db.find_user_by_phone(identifier, users_ws)
+        user_id = request.form.get('user_id')
+        zone_name = request.form.get('zone')
+        minutes_played = request.form.get('minutes')
 
-        if not user_record:
-            flash('Пользователь не найден', 'error')
+        if not all([user_id, zone_name, minutes_played]):
+            flash('Заполните все поля', 'error')
             return redirect(url_for('admin_scan'))
 
-        tracerdb_id = user_record.get(db.HEADER_TOP_RACER_ID)
+        try:
+            minutes_played = int(float(str(minutes_played).replace(',', '.')))
+        except ValueError:
+            flash('Неверный формат минут', 'error')
+            return redirect(url_for('admin_scan'))
 
-        if action == 'visit':
-            result = db.record_visit(tracerdb_id, current_user.id, current_user.nickname, is_admin=True)
-            if result['success']:
-                flash(f'Посещение засчитано! +{result["topcoins_earned"]} TC', 'success')
-            else:
-                flash(f'Ошибка: {result.get("error")}', 'error')
+        if minutes_played <= 0:
+            flash('Минуты должны быть больше нуля', 'error')
+            return redirect(url_for('admin_scan'))
+
+        result = db.record_visit_with_zone(
+            tracerdb_id=user_id,
+            scanner_id=current_user.id,
+            scanner_username=current_user.nickname,
+            zone_name=zone_name,
+            minutes_played=minutes_played,
+            is_admin=True
+        )
+
+        if result['success']:
+            hours = result.get('added_hours', 0)
+            flash(
+                f'✅ {result["username"]} — зона {zone_name}, {minutes_played} мин (~{hours} ч). +{result["topcoins_earned"]} TC',
+                'success')
+        else:
+            flash(f'❌ Ошибка: {result.get("error")}', 'error')
 
         return redirect(url_for('admin_scan'))
 
@@ -1473,59 +1606,72 @@ def tournament_results(tournament_key):
 
 @app.route('/forgot-password', methods=['GET', 'POST'])
 def forgot_password():
-    if request.method == 'POST':
-        phone = request.form.get('phone')
-        if not phone:
-            flash('Введите номер телефона', 'error')
-            return redirect(url_for('forgot_password'))
+    # GET: просто показываем форму
+    if request.method == 'GET':
+        return render_template('forgot_password.html')
 
-        phone_digits = re.sub(r'\D', '', phone)
-        if phone_digits.startswith('8') and len(phone_digits) == 11:
-            phone_digits = '7' + phone_digits[1:]
+    # POST: обрабатываем сброс
+    phone = request.form.get('phone', '').strip()
+    if not phone:
+        flash('Введите номер телефона', 'error')
+        return redirect(url_for('forgot_password'))
 
+    phone_digits = normalize_phone(phone)
+    if not phone_digits:
+        flash('Неверный формат телефона', 'error')
+        return redirect(url_for('forgot_password'))
+
+    # Ищем пользователя
+    try:
         users_ws = db.get_or_create_users_sheet()
         user_record = db.find_user_by_phone(phone, users_ws)
+    except Exception as e:
+        logger.error(f"forgot_password: ошибка доступа к Sheets: {e}")
+        flash('Ошибка доступа к базе. Попробуйте позже.', 'error')
+        return redirect(url_for('forgot_password'))
 
-        if not user_record:
-            flash('Пользователь с таким номером не найден', 'error')
-            return redirect(url_for('forgot_password'))
+    if not user_record:
+        flash('Пользователь с таким номером не найден', 'error')
+        return redirect(url_for('forgot_password'))
 
-        temp_password = ''.join(random.choices(string.ascii_letters + string.digits, k=8))
-        password_hash = generate_password_hash(temp_password)
+    # Генерируем временный пароль
+    temp_password = ''.join(random.choices(string.ascii_letters + string.digits, k=8))
+    password_hash = generate_password_hash(temp_password)
 
-        auth_data = db._load_auth_data()
-        auth_data[phone_digits] = {
-            "user_id": user_record.get(db.HEADER_TOP_RACER_ID),
-            "tracerdb_id": user_record.get(db.HEADER_TOP_RACER_ID),
-            "password_hash": password_hash,
-            "phone": phone,
-            "nickname": user_record.get(db.HEADER_NICKNAME, "Пользователь"),
-            "created_at": datetime.now().isoformat()
-        }
-        db._save_auth_data(auth_data)
+    # Сохраняем в auth-файл
+    auth_data = db._load_auth_data()
+    auth_data[phone_digits] = {
+        "user_id": user_record.get(db.HEADER_TOP_RACER_ID),
+        "tracerdb_id": user_record.get(db.HEADER_TOP_RACER_ID),
+        "password_hash": password_hash,
+        "phone": phone,
+        "nickname": user_record.get(db.HEADER_NICKNAME, "Пользователь"),
+        "created_at": datetime.now().isoformat()
+    }
+    db._save_auth_data(auth_data)
 
-        telegram_id = user_record.get(db.HEADER_TELEGRAM_ID)
-        notification_sent = False
-        if telegram_id:
-            try:
-                message = (
-                    f"🔑 <b>СБРОС ПАРОЛЯ</b>\n\n"
-                    f"Ваш новый временный пароль:\n"
-                    f"<code>{temp_password}</code>\n\n"
-                    f"⚠️ Смените пароль после входа!"
-                )
-                notification_sent = send_telegram_notification(telegram_id, message)
-            except Exception as e:
-                logger.error(f"Ошибка отправки Telegram: {e}")
+    # Пробуем отправить в Telegram
+    telegram_id = user_record.get(db.HEADER_TELEGRAM_ID)
+    notification_sent = False
+    if telegram_id:
+        try:
+            message = (
+                f"🔑 <b>СБРОС ПАРОЛЯ</b>\n\n"
+                f"Ваш новый временный пароль:\n"
+                f"<code>{temp_password}</code>\n\n"
+                f"⚠️ Смените пароль после входа!"
+            )
+            notification_sent = send_telegram_notification(telegram_id, message)
+        except Exception as e:
+            logger.error(f"Ошибка отправки Telegram: {e}")
 
-        if notification_sent:
-            flash('Новый пароль отправлен в Telegram!', 'success')
-        else:
-            flash(f'Пароль сброшен! Временный пароль: {temp_password}', 'success')
-
+    if notification_sent:
+        flash('Новый пароль отправлен в Telegram!', 'success')
         return redirect(url_for('login'))
 
-    return render_template('forgot_password.html')
+    # Если Telegram не сработал — показываем пароль в шаблоне
+    logger.info(f"✅ forgot_password: пароль сброшен для {phone_digits}, показываем на экране")
+    return render_template('forgot_password.html', temp_password=temp_password)
 
 # ============================================================
 # ЗАПУСК
@@ -1728,7 +1874,6 @@ def delete_news_comment(comment_id):
 @app.route('/admin/register-user', methods=['GET', 'POST'])
 @login_required
 def admin_register_user():
-    """Регистрация пользователя администратором"""
     if not current_user.is_admin:
         flash('Доступ запрещен', 'error')
         return redirect(url_for('dashboard'))
@@ -1751,13 +1896,13 @@ def admin_register_user():
             flash('Неверный формат телефона', 'error')
             return redirect(url_for('admin_register_user'))
 
-        # Проверяем, не зарегистрирован ли уже
         auth_check = db._load_auth_data()
         if phone_digits in auth_check:
             flash('Пользователь с таким телефоном уже зарегистрирован', 'error')
             return redirect(url_for('admin_register_user'))
 
         password_hash = generate_password_hash(password)
+        # ПЕРЕДАЁМ registered_by=current_user.id
         result = db.register_user(nickname, phone, password_hash, registered_by=current_user.id)
 
         if result['success']:
@@ -1819,6 +1964,13 @@ def admin_add_lap_time(user_id):
                            user_id=user_id,
                            nickname=record.get(db.HEADER_NICKNAME, 'Неизвестно'),
                            tracks=db.GT_TRACKS)
+@app.route('/admin/search-user')
+@login_required
+def admin_search_user():
+    if not current_user.is_admin:
+        flash('Доступ запрещён', 'error')
+        return redirect(url_for('dashboard'))
+    return render_template('admin/search_user.html')
 
 if __name__ == '__main__':
     os.makedirs(app.config.get('QR_CODES_FOLDER', 'qr_codes'), exist_ok=True)
