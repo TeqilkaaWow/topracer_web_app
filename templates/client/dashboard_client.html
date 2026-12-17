@@ -1,0 +1,22 @@
+{% extends "client/base_client.html" %}
+
+{% block title %}Личный кабинет — TopRace Z7{% endblock %}
+
+{% block content %}
+<div class="racing-container">
+    <section class="racing-hero" style="padding-bottom: 20px;">
+        <h1>Личный кабинет</h1>
+        <p>Твоя статистика и достижения в одном месте.</p>
+    </section>
+
+    <!-- Вызов карточки гонщика -->
+    {% include 'partials/driver_card.html' %}
+
+    <!-- Дополнительные блоки (быстрые действия) -->
+    <div style="margin-top: 30px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+        <a href="{{ url_for('client.records') }}" class="racing-btn racing-btn-ghost">Рекорды</a>
+        <a href="{{ url_for('client.tournaments') }}" class="racing-btn racing-btn-ghost">Турниры</a>
+        <a href="{{ url_for('view_profile') }}" class="racing-btn racing-btn-ghost">Полный профиль</a>
+    </div>
+</div>
+{% endblock %}

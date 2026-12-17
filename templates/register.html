@@ -3,55 +3,50 @@
 {% block title %}Регистрация - TopRace Z7{% endblock %}
 
 {% block content %}
-<div class="auth-container">
-    <div class="auth-card">
-        <h1 class="auth-title">🚀 Регистрация</h1>
+<div class="racing-container" style="display: flex; justify-content: center; align-items: center; min-height: 70vh;">
+    <div class="racing-card" style="width: 100%; max-width: 450px; padding: 40px;">
+        <h1 style="text-align: center; color: var(--accent-cyan); margin-bottom: 30px;">Регистрация</h1>
 
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 {% for category, message in messages %}
-                    <div class="alert alert-{{ category }}">
-                        {{ message }}
-                    </div>
+                    <div class="racing-alert racing-alert-{{ category }}" style="margin-bottom: 15px;">{{ message }}</div>
                 {% endfor %}
             {% endif %}
         {% endwith %}
 
-        <!-- Чистая форма без JS-обработчиков -->
-        <form method="POST" action="{{ url_for('register') }}" class="auth-form">
-            <div class="form-group">
-                <label for="nickname">Имя</label>
-                <input type="text" id="nickname" name="nickname" required
-                       placeholder="Ваше Имя" class="form-input"
+        <form method="POST" action="{{ url_for('register') }}" style="display: flex; flex-direction: column; gap: 15px;">
+            <div>
+                <label style="display: block; margin-bottom: 8px; color: var(--text-muted); font-size: 14px;">Никнейм</label>
+                <input type="text" name="nickname" required placeholder="Ваш игровой ник"
+                       style="width: 100%; padding: 14px; background: var(--bg); border: 2px solid var(--border); border-radius: 8px; color: var(--text); font-size: 16px; outline: none;"
                        value="{{ request.form.nickname if request.form.nickname else '' }}">
             </div>
 
-            <div class="form-group">
-                <label for="phone">Номер телефона</label>
-                <input type="tel" id="phone" name="phone" required
-                       placeholder="+7 (912) 345-67-89" class="form-input"
+            <div>
+                <label style="display: block; margin-bottom: 8px; color: var(--text-muted); font-size: 14px;">Номер телефона</label>
+                <input type="tel" name="phone" required placeholder="+7 (912) 345-67-89"
+                       style="width: 100%; padding: 14px; background: var(--bg); border: 2px solid var(--border); border-radius: 8px; color: var(--text); font-size: 16px; outline: none;"
                        value="{{ request.form.phone if request.form.phone else '' }}">
             </div>
 
-            <div class="form-group">
-                <label for="password">Пароль</label>
-                <input type="password" id="password" name="password" required
-                       minlength="6" class="form-input">
+            <div>
+                <label style="display: block; margin-bottom: 8px; color: var(--text-muted); font-size: 14px;">Пароль</label>
+                <input type="password" name="password" required minlength="6"
+                       style="width: 100%; padding: 14px; background: var(--bg); border: 2px solid var(--border); border-radius: 8px; color: var(--text); font-size: 16px; outline: none;">
             </div>
 
-            <div class="form-group">
-                <label for="password_confirm">Подтвердите пароль</label>
-                <input type="password" id="password_confirm" name="password_confirm" required
-                       minlength="6" class="form-input">
+            <div>
+                <label style="display: block; margin-bottom: 8px; color: var(--text-muted); font-size: 14px;">Подтвердите пароль</label>
+                <input type="password" name="password_confirm" required minlength="6"
+                       style="width: 100%; padding: 14px; background: var(--bg); border: 2px solid var(--border); border-radius: 8px; color: var(--text); font-size: 16px; outline: none;">
             </div>
 
-            <button type="submit" class="btn btn-primary btn-block">
-                Зарегистрироваться
-            </button>
+            <button type="submit" class="racing-btn racing-btn-primary" style="margin-top: 10px; padding: 16px;">Зарегистрироваться</button>
         </form>
 
-        <div class="auth-footer">
-            <p>Уже есть аккаунт? <a href="{{ url_for('login') }}">Войти</a></p>
+        <div style="text-align: center; margin-top: 20px; font-size: 14px; color: var(--text-muted);">
+            Уже есть аккаунт? <a href="{{ url_for('login') }}" style="color: var(--accent-cyan);">Войти</a>
         </div>
     </div>
 </div>

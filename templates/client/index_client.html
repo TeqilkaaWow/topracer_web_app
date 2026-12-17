@@ -1,0 +1,64 @@
+{% extends "client/base_client.html" %}
+
+{% block title %}TopRace Z7 — Гоночный клуб{% endblock %}
+
+{% block content %}
+<div class="racing-container">
+
+    <!-- Hero секция -->
+    <section class="racing-hero">
+        <h1>Добро пожаловать в клуб</h1>
+        <p>Управляй своим профилем гонщика, участвуй в турнирах и зарабатывай награды.</p>
+    </section>
+
+    <!-- Карточка гонщика или призыв к входу -->
+    <div class="landing-card-wrapper">
+        {% if current_user.is_authenticated %}
+            <!-- Если вошёл — показываем заглушку или редирект на дашборд -->
+            <div class="racing-card" style="text-align: center; padding: 40px;">
+                <h3>Вы уже в системе</h3>
+                <p>Перейдите в личный кабинет, чтобы посмотреть свои достижения.</p>
+                <a href="{{ url_for('client.dashboard') }}" class="racing-btn racing-btn-primary">В личный кабинет</a>
+            </div>
+        {% else %}
+            <!-- Если не вошёл — карточка в стиле "Присоединяйся" -->
+            <div class="driver-card" style="text-align: center;">
+                <div class="driver-card-header" style="justify-content: center; border-bottom: none;">
+                    <div class="driver-avatar-fallback">?</div>
+                    <div class="driver-info">
+                        <h2 class="driver-name">Гонщик</h2>
+                        <p class="driver-id">Уровень 1</p>
+                    </div>
+                </div>
+                <div style="padding-bottom: 20px;">
+                    <p style="color: var(--text-muted); margin-bottom: 20px;">Войдите в систему, чтобы начать свой путь в TopRace Z7.</p>
+                    <a href="{{ url_for('login') }}" class="racing-btn racing-btn-primary" style="width: 200px;">Войти в систему</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Блок турниров (согласно ТЗ — ниже карточки) -->
+    <section style="margin-top: 40px;">
+        <h2 style="color: var(--accent-cyan); text-align: center; margin-bottom: 20px;">Турниры</h2>
+        <div class="racing-grid">
+            <div class="racing-card">
+                <h3>Counter-Strike 2</h3>
+                <p>Формат 2x2. Собирай команду и покажи класс.</p>
+                <a href="{{ url_for('tournaments') }}" class="racing-btn racing-btn-ghost" style="margin-top: 12px;">Подробнее</a>
+            </div>
+            <div class="racing-card">
+                <h3>Gran Turismo 7</h3>
+                <p>Симуляторные гонки. Покажи лучшее время круга.</p>
+                <a href="{{ url_for('tournaments') }}" class="racing-btn racing-btn-ghost" style="margin-top: 12px;">Подробнее</a>
+            </div>
+            <div class="racing-card">
+                <h3>Mortal Kombat</h3>
+                <p>Файтинги. Победа за тобой.</p>
+                <a href="{{ url_for('tournaments') }}" class="racing-btn racing-btn-ghost" style="margin-top: 12px;">Подробнее</a>
+            </div>
+        </div>
+    </section>
+
+</div>
+{% endblock %}

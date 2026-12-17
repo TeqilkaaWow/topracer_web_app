@@ -1,0 +1,57 @@
+<!-- Карточка гонщика (partial) -->
+<div class="driver-card">
+    <div class="driver-card-header">
+        {% if avatar_url %}
+            <img src="{{ avatar_url }}" alt="Аватар" class="driver-avatar">
+        {% else %}
+            <div class="driver-avatar-fallback">{{ nickname[0]|upper }}</div>
+        {% endif %}
+
+        <div class="driver-info">
+            <h2 class="driver-name">{{ nickname }}</h2>
+            <p class="driver-id">TopRacer ID: #{{ tracerdb_id }}</p>
+        </div>
+
+        <div class="driver-level-badge">
+            Уровень {{ level }}
+        </div>
+    </div>
+
+    <div class="driver-stats">
+        <!-- 1. Уровень -->
+        <div class="driver-stat">
+            <div class="driver-stat-icon">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 2l2.39 4.84L20 8l-4 3.9.94 5.5L12 14.8 7.06 17.4 8 11.9 4 8l5.61-1.16L12 2z"/></svg>
+            </div>
+            <div class="driver-stat-value">{{ level }}</div>
+            <div class="driver-stat-label">Уровень</div>
+        </div>
+
+        <!-- 2. Посещения -->
+        <div class="driver-stat">
+            <div class="driver-stat-icon">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
+            </div>
+            <div class="driver-stat-value">{{ visits }}</div>
+            <div class="driver-stat-label">Посещения</div>
+        </div>
+
+        <!-- 3. Награды -->
+        <div class="driver-stat">
+            <div class="driver-stat-icon">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2z"/></svg>
+            </div>
+            <div class="driver-stat-value">{{ stats.achievements_count if stats else 0 }}</div>
+            <div class="driver-stat-label">Награды</div>
+        </div>
+
+        <!-- 4. Победы -->
+        <div class="driver-stat">
+            <div class="driver-stat-icon">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 2l2.39 4.84L20 8l-4 3.9.94 5.5L12 14.8 7.06 17.4 8 11.9 4 8l5.61-1.16L12 2z"/></svg>
+            </div>
+            <div class="driver-stat-value">{{ stats.wins_count if stats else 0 }}</div>
+            <div class="driver-stat-label">Победы</div>
+        </div>
+    </div>
+</div>

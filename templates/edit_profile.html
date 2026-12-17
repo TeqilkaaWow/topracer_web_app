@@ -5,7 +5,7 @@
 {% block content %}
 <div class="profile-edit-container">
     <div class="profile-edit-card">
-        <h1 class="profile-edit-title">✏️ Редактирование профиля</h1>
+        <h1 class="profile-edit-title">Редактирование профиля</h1>
 
         <!-- Секция аватара -->
         <div class="avatar-section">
@@ -22,7 +22,7 @@
             <div class="avatar-actions">
                 <form method="POST" action="{{ url_for('upload_avatar') }}" enctype="multipart/form-data" id="upload-form">
                     <label for="avatar" class="btn btn-primary btn-small" style="cursor: pointer;">
-                        📷 Загрузить фото
+                        Загрузить фото
                     </label>
                     <input type="file" id="avatar" name="avatar"
                            accept="image/png,image/jpeg,image/jpg,image/gif,image/webp"
@@ -35,14 +35,14 @@
                 <form method="POST" action="{{ url_for('remove_avatar') }}" style="margin-top: 10px;">
                     <button type="submit" class="btn btn-danger btn-small"
                             onclick="return confirm('Удалить аватар?')">
-                        🗑️ Удалить фото
+                        Удалить фото
                     </button>
                 </form>
                 {% endif %}
             </div>
         </div>
 
-        <!-- Форма редактирования данных -->
+        <!-- Форма данных -->
         <form method="POST" class="auth-form" style="margin-top: 30px;">
             <div class="form-group">
                 <label for="nickname">Никнейм</label>
@@ -64,136 +64,101 @@
             </div>
         </form>
 
-        <div style="margin-top: 20px; text-align: center;">
-            <a href="{{ url_for('change_password') }}" class="link-muted">🔐 Сменить пароль</a>
+        <!-- ЗАДАЧА 2: акцентная кнопка вместо link-muted -->
+        <div class="security-block-inline">
+            <div class="security-title-inline">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                    <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm3 12c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/>
+                </svg>
+                <span>Безопасность аккаунта</span>
+            </div>
+            <a href="{{ url_for('change_password') }}" class="btn-change-password">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/>
+                </svg>
+                Изменить пароль
+            </a>
         </div>
     </div>
 </div>
 
 <style>
 .profile-edit-container {
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    min-height: calc(100vh - 200px);
-    padding: 40px 20px;
+    display: flex; justify-content: center; align-items: flex-start;
+    min-height: calc(100vh - 200px); padding: 40px 20px;
 }
-
 .profile-edit-card {
-    background: white;
-    padding: 40px;
-    border-radius: 15px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
-    width: 100%;
-    max-width: 500px;
+    background: #141414; border: 1px solid #262626;
+    padding: 40px; border-radius: 16px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+    width: 100%; max-width: 500px; color: #fff;
 }
-
 .profile-edit-title {
-    text-align: center;
-    color: #0088cc;
-    margin-bottom: 30px;
-    font-size: 28px;
+    text-align: center; color: #00E5FF; margin-bottom: 30px;
+    font-size: 26px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;
 }
-
 .avatar-section {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 20px;
-    background: #f8f9fa;
-    border-radius: 12px;
-    margin-bottom: 20px;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 20px; background: #0d0d0d; border: 1px solid #262626;
+    border-radius: 12px; margin-bottom: 20px;
 }
-
-.avatar-preview {
-    margin-bottom: 20px;
-}
-
+.avatar-preview { margin-bottom: 20px; }
 .current-avatar {
-    width: 150px;
-    height: 150px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 4px solid #0088cc;
-    box-shadow: 0 4px 12px rgba(0,136,204,0.3);
+    width: 150px; height: 150px; border-radius: 50%; object-fit: cover;
+    border: 4px solid #00E5FF; box-shadow: 0 0 24px rgba(0,229,255,0.4);
 }
-
 .default-avatar {
-    width: 150px;
-    height: 150px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 4px solid #0088cc;
-    box-shadow: 0 4px 12px rgba(0,136,204,0.3);
+    width: 150px; height: 150px; border-radius: 50%;
+    background: linear-gradient(135deg, #00E5FF 0%, #FF2D95 100%);
+    display: flex; align-items: center; justify-content: center;
+    border: 4px solid #00E5FF; box-shadow: 0 0 24px rgba(0,229,255,0.4);
 }
+.avatar-letter { font-size: 64px; font-weight: 800; color: #0d0d0d; }
+.avatar-actions { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; }
+.btn-small { padding: 8px 16px; font-size: 14px; }
+.btn-danger { background: #dc3545; color: #fff; border: none; border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+.btn-danger:hover { background: #c82333; }
+.form-help { display: block; margin-top: 8px; font-size: 12px; color: #9a9a9a; text-align: center; }
 
-.avatar-letter {
-    font-size: 64px;
-    font-weight: bold;
-    color: white;
+.form-group label { color: #9a9a9a; }
+.form-input {
+    background: #0d0d0d; border: 2px solid #262626; color: #fff;
+    border-radius: 10px; padding: 12px 16px; width: 100%;
 }
+.form-input:focus { outline: none; border-color: #00E5FF; }
 
-.avatar-actions {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-}
-
-.btn-small {
-    padding: 8px 16px;
-    font-size: 14px;
-}
-
-.btn-danger {
-    background: #dc3545;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: all 0.3s;
-}
-
-.btn-danger:hover {
-    background: #c82333;
-    transform: translateY(-2px);
-}
-
-.link-muted {
-    color: #6c757d;
-    text-decoration: none;
-    font-size: 14px;
-}
-
-.link-muted:hover {
-    color: #0088cc;
-}
-
-.form-help {
-    display: block;
-    margin-top: 8px;
-    font-size: 12px;
-    color: #6c757d;
+/* ЗАДАЧА 2 */
+.security-block-inline {
+    margin-top: 24px; padding-top: 24px;
+    border-top: 1px solid #262626;
     text-align: center;
+}
+.security-title-inline {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    color: #fff; font-size: 14px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 14px;
+}
+.security-title-inline svg { color: #FF2D95; }
+.btn-change-password {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; padding: 14px 24px;
+    font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;
+    color: #0d0d0d;
+    background: linear-gradient(135deg, #00E5FF 0%, #FF2D95 100%);
+    border: none; border-radius: 12px; text-decoration: none; cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 6px 20px rgba(0,229,255,0.35);
+}
+.btn-change-password:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(255,45,149,0.5);
+    color: #0d0d0d; text-decoration: none;
 }
 
 @media (max-width: 768px) {
-    .profile-edit-card {
-        padding: 25px;
-    }
-
-    .current-avatar, .default-avatar {
-        width: 120px;
-        height: 120px;
-    }
-
-    .avatar-letter {
-        font-size: 48px;
-    }
+    .profile-edit-card { padding: 25px; }
+    .current-avatar, .default-avatar { width: 120px; height: 120px; }
+    .avatar-letter { font-size: 48px; }
 }
 </style>
 {% endblock %}

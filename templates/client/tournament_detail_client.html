@@ -1,0 +1,43 @@
+{% extends "client/base_client.html" %}
+{% block title %}{{ tournament.name }} — TopRace Z7{% endblock %}
+
+{% block content %}
+<div class="racing-container">
+    <div style="margin-bottom: 20px;">
+        <a href="{{ url_for('client.tournaments') }}" style="color: var(--text-muted); text-decoration: none;">&larr; Назад к турнирам</a>
+    </div>
+
+    <div class="driver-card" style="margin-bottom: 30px;">
+        <h1 style="color: var(--accent-cyan); margin-bottom: 10px;">{{ tournament.name }}</h1>
+        <p>{{ tournament.description|safe }}</p>
+        <a href="{{ url_for('tournament_register', tournament_key=tournament_key) }}" class="racing-btn racing-btn-primary" style="margin-top: 15px;">Зарегистрироваться</a>
+    </div>
+
+    <!-- Лидерборд -->
+    <h2 style="color: var(--text); margin-bottom: 15px;">Таблица лидеров</h2>
+    <div class="racing-card" style="padding: 0; overflow: hidden;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left; color: var(--text);">
+            <thead style="background: rgba(255,255,255,0.05);">
+                <tr>
+                    <th style="padding: 15px;">Место</th>
+                    <th style="padding: 15px;">Игрок</th>
+                    <th style="padding: 15px;">Результат</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in leaderboard %}
+                <tr style="border-bottom: 1px solid var(--border);">
+                    <td style="padding: 15px; font-weight: bold; color: {% if loop.index == 1 %}gold{% elif loop.index == 2 %}silver{% elif loop.index == 3 %}#cd7f32{% else %}var(--text){% endif %};">
+                        {{ row.get('Позиция', loop.index) }}
+                    </td>
+                    <td style="padding: 15px;">{{ row.get('Никнейм', 'Неизвестный') }}</td>
+                    <td style="padding: 15px; color: var(--accent-cyan);">{{ row.get('Очки/Время', '-') }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3" style="padding: 20px; text-align: center; color: var(--text-muted);">Результатов пока нет</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

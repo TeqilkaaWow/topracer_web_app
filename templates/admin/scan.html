@@ -3,24 +3,133 @@
 {% block title %}Сканирование - TopRace Z7{% endblock %}
 
 {% block content %}
-<div class="admin-scan">
-    <h1>📷 Сканирование пользователя</h1>
+<div class="racing-container" style="max-width: 800px; padding-top: 30px;">
 
-    <form method="POST" class="scan-form">
-        <div class="form-group">
-            <label for="identifier">ID пользователя, TopRacer ID или телефон</label>
-            <input type="text" id="identifier" name="identifier" required
-                   placeholder="Введите ID или телефон" class="form-input">
-        </div>
+    <div style="margin-bottom: 20px;">
+        <a href="{{ url_for('admin_panel') }}" style="color: #00E5FF; text-decoration: none;">&larr; Назад в админку</a>
+    </div>
 
-        <div class="form-group">
-            <label>Действие</label>
-            <select name="action" class="form-input">
-                <option value="visit">✅ Засчитать посещение</option>
-            </select>
-        </div>
+    <h1 style="color: #fff; font-family: 'Orbitron'; margin-bottom: 30px;">Сканирование пользователя</h1>
 
-        <button type="submit" class="btn btn-primary btn-large">Выполнить</button>
-    </form>
+    <div class="esports-panel" style="padding: 30px;">
+        <form method="POST" action="{{ url_for('admin_scan') }}" id="scan-form">
+
+            <!-- Поиск пользователя -->
+            <div style="margin-bottom: 20px; position: relative;">
+                <label style="display: block; color: #9a9a9a; margin-bottom: 8px;">Поиск по последним цифрам телефона</label>
+                <input type="text" id="search-input" placeholder="Например: 4950"
+                       style="width: 100%; padding: 12px; background: #0d0d0d; border: 2px solid #262626; border-radius: 8px; color: #fff; font-size: 16px; outline: none;"
+                       oninput="searchUsers(this.value)">
+
+                <!-- Выпадающий список -->
+                <div id="search-results" style="position: absolute; top: 100%; left: 0; right: 0; background: #141414; border: 1px solid #262626; border-radius: 8px; margin-top: 5px; z-index: 100; display: none; max-height: 200px; overflow-y: auto;">
+                    <!-- Сюда будут вставляться результаты -->
+                </div>
+
+                <!-- Скрытое поле для ID -->
+                <input type="hidden" name="user_id" id="selected-user-id" required>
+            </div>
+
+            <!-- Выбранный пользователь -->
+            <div id="selected-user-info" style="display: none; background: rgba(0, 229, 255, 0.1); border: 1px solid #00E5FF; border-radius: 8px; padding: 15px; margin-bottom: 20px;">
+                <div style="font-size: 14px; color: #9a9a9a;">Выбран пользователь:</div>
+                <div style="font-size: 18px; font-weight: bold; color: #00E5FF;" id="selected-user-name"></div>
+                <div style="font-size: 13px; color: #fff;" id="selected-user-phone"></div>
+            </div>
+
+            <!-- Выбор зоны -->
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; color: #9a9a9a; margin-bottom: 8px;">Зона посещения</label>
+                <select name="zone" required style="width: 100%; padding: 12px; background: #0d0d0d; border: 2px solid #262626; border-radius: 8px; color: #fff; font-size: 16px; outline: none;">
+                    <option value="PlayStation">PlayStation</option>
+                    <option value="SimRacing">SimRacing</option>
+                    <option value="VR">VR</option>
+                    <option value="PC">PC</option>
+                </select>
+            </div>
+
+                        <!-- Ввод минут -->
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; color: #9a9a9a; margin-bottom: 8px;">Сколько минут играл</label>
+                <input type="number" name="minutes" step="1" min="1" required placeholder="Например: 120"
+                       style="width: 100%; padding: 12px; background: #0d0d0d; border: 2px solid #262626; border-radius: 8px; color: #fff; font-size: 16px; outline: none;">
+                <small style="color:#6b6b6b; font-size:12px;">Вводите целые минуты. В статистику зон запишутся часы (мин / 60).</small>
+            </div>
+
+            <button type="submit" class="racing-btn racing-btn-primary" style="width: 100%; padding: 15px; font-size: 16px;">
+                Засчитать посещение
+            </button>
+        </form>
+    </div>
 </div>
+
+<script>
+    let searchTimeout = null;
+
+    function searchUsers(query) {
+        clearTimeout(searchTimeout);
+        const resultsDiv = document.getElementById('search-results');
+
+        if (query.length < 3) {
+            resultsDiv.style.display = 'none';
+            return;
+        }
+
+        // Задержка, чтобы не спамить сервер
+        searchTimeout = setTimeout(() => {
+            fetch(`/api/find-user?q=${encodeURIComponent(query)}`)
+                .then(response => response.json())
+                .then(users => {
+                    resultsDiv.innerHTML = '';
+                    if (users.length === 0) {
+                        resultsDiv.innerHTML = '<div style="padding: 10px; color: #9a9a9a;">Никого не найдено</div>';
+                    } else {
+                        users.forEach(u => {
+                            const div = document.createElement('div');
+                            div.style.padding = '12px 15px';
+                            div.style.borderBottom = '1px solid #262626';
+                            div.style.cursor = 'pointer';
+                            div.style.transition = 'background 0.2s';
+
+                            div.innerHTML = `
+                                <div style="font-weight: bold; color: #fff;">${u.nickname}</div>
+                                <div style="font-size: 12px; color: #9a9a9a;">${u.phone} (Ур. ${u.level})</div>
+                            `;
+
+                            // Наведение
+                            div.onmouseover = () => div.style.background = '#262626';
+                            div.onmouseout = () => div.style.background = 'transparent';
+
+                            // Клик
+                            div.onclick = () => selectUser(u);
+
+                            resultsDiv.appendChild(div);
+                        });
+                    }
+                    resultsDiv.style.display = 'block';
+                })
+                .catch(err => {
+                    console.error(err);
+                    resultsDiv.style.display = 'none';
+                });
+        }, 300);
+    }
+
+    function selectUser(user) {
+        document.getElementById('search-input').value = user.phone;
+        document.getElementById('selected-user-id').value = user.id;
+        document.getElementById('selected-user-name').innerText = user.nickname;
+        document.getElementById('selected-user-phone').innerText = user.phone;
+        document.getElementById('selected-user-info').style.display = 'block';
+        document.getElementById('search-results').style.display = 'none';
+    }
+
+    // Закрытие выпадающего списка при клике вне его
+    document.addEventListener('click', function(e) {
+        const results = document.getElementById('search-results');
+        if (!results.contains(e.target) && e.target.id !== 'search-input') {
+            results.style.display = 'none';
+        }
+    });
+</script>
 {% endblock %}

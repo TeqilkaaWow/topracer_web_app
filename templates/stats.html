@@ -3,60 +3,128 @@
 {% block title %}Статистика - TopRace Z7{% endblock %}
 
 {% block content %}
-<div class="stats-page">
-    <h1>📊 Ваша статистика</h1>
+<div class="racing-container" style="padding-top: 30px; padding-bottom: 30px;">
 
-    <div class="profile-card">
-        <div class="profile-header">
-            <div class="profile-avatar">👤</div>
-            <div class="profile-info">
-                <h2>{{ nickname }}</h2>
-                <p class="profile-id">ID: #{{ tracerdb_id }}</p>
-            </div>
-        </div>
+    <h1 style="text-align: center; background: linear-gradient(135deg, #00E5FF 0%, #FF2D95 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-family: 'Orbitron'; font-size: 42px; margin-bottom: 40px;">
+        Ваша статистика
+    </h1>
 
-        <div class="profile-stats">
-            <div class="profile-stat">
-                <div class="stat-number">{{ level }}</div>
-                <div class="stat-text">Уровень</div>
-            </div>
-            <div class="profile-stat">
-                <div class="stat-number">{{ total_visits }}</div>
-                <div class="stat-text">Посещений</div>
-            </div>
-            <div class="profile-stat">
-                <div class="stat-number">{{ topcoins }} TC</div>
-                <div class="stat-text">TopCoins</div>
-            </div>
-            <div class="profile-stat">
-                <div class="stat-number">{{ bonus_minutes }} мин</div>
-                <div class="stat-text">Бонусы</div>
-            </div>
-        </div>
+    <div class="esports-profile-layout">
 
-        <div class="progress-section">
-            <h3>📈 Прогресс до следующего уровня</h3>
-            <div class="progress-bar-container">
-                <div class="progress-bar" style="width: {{ progress.progress_percentage }}%">
-                    <span class="progress-text">{{ progress.visits_in_level }}/10</span>
+        <!-- ЛЕВАЯ КОЛОНКА -->
+        <div class="esports-sidebar">
+            <div class="player-card">
+                <div class="player-avatar-frame">
+                    {% if current_user.avatar_url %}
+                        <img src="{{ current_user.avatar_url }}" alt="Аватар">
+                    {% else %}
+                        <div class="player-avatar-fallback">{{ nickname[0]|upper if nickname else '?' }}</div>
+                    {% endif %}
+                </div>
+                <div class="player-name">{{ nickname }}</div>
+                <div class="player-id">ID: #{{ tracerdb_id }}</div>
+
+                <div class="player-rank-badge">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2l2.39 4.84L20 8l-4 3.9.94 5.5L12 14.8 7.06 17.4 8 11.9 4 8l5.61-1.16L12 2z"/></svg>
+                    Уровень {{ level }}
+                </div>
+
+                <div class="player-info-list" style="margin-top: 20px;">
+                    <div class="info-row">
+                        <span class="label">TopCoins</span>
+                        <span class="value">{{ topcoins }} TC</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="label">Бонусы</span>
+                        <span class="value">{{ bonus_minutes }} мин</span>
+                    </div>
+                    <!-- НОВОЕ: Последняя зона -->
+                    <div class="info-row" style="border-top: 1px solid #262626; padding-top: 10px; margin-top: 10px;">
+                        <span class="label">Последняя зона</span>
+                        <span class="value" style="color: #FF2D95;">{{ last_zone }}</span>
+                    </div>
                 </div>
             </div>
-            <p class="progress-info">
-                {% if progress.visits_to_next > 0 %}
-                До уровня {{ progress.current_level + 1 }} осталось {{ progress.visits_to_next }} посещений
-                {% else %}
-                Поздравляем! Вы достигли нового уровня!
-                {% endif %}
-            </p>
         </div>
 
-        {% if bonus_expiry %}
-        <div class="bonus-info">
-            <h3>⏰ Бонусные минуты</h3>
-            <p>Доступно: <strong>{{ bonus_minutes }} минут</strong></p>
-            <p>Срок действия: <strong>до {{ bonus_expiry }}</strong></p>
+        <!-- ПРАВАЯ КОЛОНКА -->
+        <div class="esports-main-content">
+
+            <!-- 4 показателя -->
+            <div class="stats-header-grid">
+                <div class="stat-box">
+                    <div class="stat-box-value">{{ level }}</div>
+                    <div class="stat-box-label">Уровень</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-value">{{ total_visits }}</div>
+                    <div class="stat-box-label">Посещений</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-value">{{ topcoins }} <small>TC</small></div>
+                    <div class="stat-box-label">TopCoins</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-value">{{ bonus_minutes }} <small>мин</small></div>
+                    <div class="stat-box-label">Бонусы</div>
+                </div>
+            </div>
+
+            <!-- Прогресс-бар -->
+            <div class="esports-panel">
+                <div class="panel-header">
+                    <h3>Прогресс до следующего уровня</h3>
+                </div>
+                <div class="panel-body">
+                    <div class="progress-labels">
+                        <span>Текущий уровень</span>
+                        <span>{{ progress.visits_in_level }} / 10</span>
+                    </div>
+                    <div class="progress-bar-bg" style="height: 12px;">
+                        <div class="progress-bar-fill" style="width: {{ progress.progress_percentage }}%;"></div>
+                    </div>
+                    <p style="text-align: center; font-size: 13px; color: #9a9a9a; margin-top: 15px;">
+                        {% if progress.visits_to_next > 0 %}
+                            До уровня {{ progress.current_level + 1 }} осталось <strong>{{ progress.visits_to_next }}</strong> посещений
+                        {% else %}
+                            Вы достигли максимального уровня!
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <!-- НОВОЕ: Статистика по зонам -->
+            <div class="esports-panel">
+                <div class="panel-header">
+                    <h3>Время в зонах</h3>
+                </div>
+                <div class="panel-body">
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                        {% for zone in zones_stats %}
+                        <div style="background: #0d0d0d; border: 1px solid #262626; border-radius: 10px; padding: 15px; display: flex; align-items: center; gap: 15px;">
+                            <!-- Простые SVG-иконки -->
+                            <div style="width: 40px; height: 40px; border-radius: 8px; background: {{ zone.color }}22; color: {{ zone.color }}; display: flex; align-items: center; justify-content: center;">
+                                {% if zone.icon == 'playstation' %}
+                                    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M8.9 13.2l-2.3-.8c-.7-.2-1.2-.5-1.2-1.1 0-.7.5-1.1 1.4-1.1.9 0 1.6.4 1.6 1.2h2.1c0-1.6-1.4-2.8-3.6-2.8-2.3 0-3.8 1.3-3.8 3 0 1.4.9 2.4 2.4 2.9l2.4.8c.7.2 1 .5 1 1 0 .7-.6 1.1-1.5 1.1-1.1 0-1.8-.5-1.8-1.4H3.5c0 1.8 1.5 3.1 4 3.1 2.4 0 3.9-1.2 3.9-3 0-1.5-.9-2.3-2.5-2.8zm7.8-3.8v1.8l2.9 1v-1.9c0-.9-.6-1.5-1.4-1.5-.6 0-1.1.2-1.5.6zM12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18c-4.4 0-8-3.6-8-8s3.6-8 8-8 8 3.6 8 8-3.6 8-8 8z"/></svg>
+                                {% elif zone.icon == 'steering-wheel' %}
+                                    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm0 10c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z"/></svg>
+                                {% elif zone.icon == 'vr-headset' %}
+                                    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h16v12zm-6-7h-4v2h4v-2z"/></svg>
+                                {% else %}
+                                    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h16v12z"/></svg>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <div style="font-size: 12px; color: #9a9a9a; text-transform: uppercase;">{{ zone.name }}</div>
+                                <div style="font-size: 20px; font-weight: 800; color: #fff; font-family: 'Orbitron';">{{ zone.hours }} <span style="font-size: 13px; color: #9a9a9a;">ч</span></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
         </div>
-        {% endif %}
     </div>
 </div>
 {% endblock %}
